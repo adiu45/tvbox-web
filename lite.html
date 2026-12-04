@@ -168,7 +168,23 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .st-item{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ol-v)}
 .limit-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .limit-btn{flex:1;min-width:72px;padding:9px 12px;border-radius:10px;border:1px solid var(--ol);background:var(--sf);color:var(--on-sf-v);font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.limit-btn.active{background:var(--p);border-color:var(--p);color:var(--on-p)}
+.limit-btn.active{background:var(--p);color:var(--on-p);border-color:transparent}
+.cust-input,.cust-textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--ol);background:var(--sf-v);color:var(--on-sf);font-size:14px;font-family:inherit;outline:none}
+.cust-input:focus,.cust-textarea:focus{border-color:var(--p)}
+.cust-textarea{min-height:110px;resize:vertical;font-size:12px;line-height:1.6;font-family:SFMono-Regular,Consolas,monospace}
+.cust-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-sf-v);cursor:pointer}
+.cust-check input{width:16px;height:16px;accent-color:var(--p)}
+.cust-item{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px dashed var(--ol-v)}
+.cust-item:last-child{border-bottom:none}
+.cust-item .ci-main{flex:1;min-width:0}
+.cust-item .ci-name{font-size:14px;color:var(--on-sf);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cust-item .ci-api{font-size:11px;color:var(--on-sf-v);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.cust-item .ci-act{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.cust-item .ci-btn{width:30px;height:30px;border-radius:8px;border:none;background:transparent;color:var(--on-sf-v);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cust-item .ci-btn:hover{background:var(--sf-v);color:var(--on-sf)}
+.cust-item .ci-btn.del:hover{color:var(--e)}
+.cust-item .sw{flex:0 0 auto}
+.cust-empty{padding:14px 18px;font-size:12px;color:var(--on-sf-v);line-height:1.6}
 .st-item:last-child{border-bottom:none}
 .st-item .left{display:flex;align-items:center;gap:14px}
 .st-item .left iconify-icon{font-size:22px;color:var(--on-sf-v);flex-shrink:0}
@@ -540,6 +556,19 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="st-card" id="sourceList"></div>
       </div>
       <div class="st-section">
+        <div class="st-label">自定义源</div>
+        <div class="st-card">
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="left"><iconify-icon icon="lucide:plus-circle"></iconify-icon><div><div class="t">添加自定义源</div><div class="s">支持 CMS 采集接口（形如 …/api.php/provide/vod/），可单个添加，也可导入 TVBox 配置批量添加。自定义源只保存在本机浏览器</div></div></div>
+            <div class="limit-options">
+              <button class="limit-btn" id="custAddBtn">添加源</button>
+              <button class="limit-btn" id="custImportBtn">批量导入</button>
+            </div>
+          </div>
+          <div id="customSrcList"></div>
+        </div>
+      </div>
+      <div class="st-section">
         <div class="st-label">网络</div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:9px">
@@ -687,6 +716,38 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
   <button class="mini-toggle" id="miniToggle"><iconify-icon icon="lucide:expand"></iconify-icon></button>
   <div class="toast" id="toast"></div>
 
+  <div class="modal-overlay" id="custModal">
+    <div class="modal-card">
+      <div class="modal-title" id="custModalTitle">添加自定义源</div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+        <input class="cust-input" id="custName" placeholder="源名称，如：我的资源" autocomplete="off">
+        <input class="cust-input" id="custApi" placeholder="接口地址：https://xxx.com/api.php/provide/vod/" autocomplete="off" spellcheck="false">
+        <label class="cust-check"><input type="checkbox" id="custSearch" checked> 参与搜索</label>
+        <label class="cust-check"><input type="checkbox" id="custCors"> 接口自带 CORS（优先直连取数）</label>
+        <div class="s" id="custTip" style="font-size:11px;line-height:1.6;color:var(--on-sf-v)"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="custSaveBtn">测试并保存</button>
+        <button class="modal-btn" id="custCancelBtn" style="background:var(--sf-v);color:var(--on-sf)">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="custImportModal">
+    <div class="modal-card">
+      <div class="modal-title">批量导入自定义源</div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+        <textarea class="cust-textarea" id="custImportText" placeholder='粘贴 TVBox 配置 JSON，或直接填写配置地址（http/https 开头）'></textarea>
+        <div class="s" style="font-size:11px;line-height:1.6;color:var(--on-sf-v)">支持三种格式：① 含 <b>"sites"</b> 数组的 TVBox 配置；② {"name":"…","api":"…"} 形式的接口列表；③ 单个接口地址。jar / 爬虫类（ext 插件）源不支持，会自动跳过。</div>
+        <div class="s" id="custImportTip" style="font-size:11px;line-height:1.6;color:var(--p)"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="custImportGo">导入</button>
+        <button class="modal-btn" id="custImportCancel" style="background:var(--sf-v);color:var(--on-sf)">取消</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="welcomeModal">
     <div class="modal-card">
       <div class="modal-title">使用提示</div>
@@ -719,6 +780,7 @@ const THEMES={
 };
 
 let sources=[],favorites=[],history=[],currentPage="home",currentTheme="purple";
+let customSources=[];
 let srcStatus={};
 let searchQuery="",searchFilter="all",searchItems=[],searchPage=1,searchLoading=false,searchHasMore=true,searchDebounce=null;
 let playerItem=null,playerSources={},playerSrc="",playerEp=0,hlsInst=null,isPlaying=false,isFs=false,isMini=false,vidSpeed=1;
@@ -736,13 +798,14 @@ function loadStorage(){
           t=localStorage.getItem("tvbox_theme"),m=localStorage.getItem("tvbox_no_welcome"),px=localStorage.getItem("tvbox_proxy");
     if(s){const sv=JSON.parse(s);sources=DEFAULT_SOURCES.map(ds=>{const fd=sv.find(x=>x.key===ds.key);return fd?{...ds,enabled:fd.enabled}:ds})}
     else sources=JSON.parse(JSON.stringify(DEFAULT_SOURCES));
+    loadCustomSources();
     favorites=f?JSON.parse(f):[];history=h?JSON.parse(h):[];currentTheme=t||"purple";
     if(px){const pv=JSON.parse(px);corsMode=pv.mode||"auto";}
     if(corsMode!=="auto"&&corsMode!=="off")corsMode="auto";
     if(m!=="1")setTimeout(showWelcome,600);
-  }catch(e){sources=JSON.parse(JSON.stringify(DEFAULT_SOURCES));favorites=[];history=[];currentTheme="purple";setTimeout(showWelcome,600);}
+  }catch(e){sources=JSON.parse(JSON.stringify(DEFAULT_SOURCES));favorites=[];history=[];currentTheme="purple";loadCustomSources();setTimeout(showWelcome,600);}
 }
-function saveSrc(){localStorage.setItem("tvbox_sources",JSON.stringify(sources.map(s=>({key:s.key,enabled:s.enabled}))))}
+function saveSrc(){localStorage.setItem("tvbox_sources",JSON.stringify(sources.filter(s=>!s.custom).map(s=>({key:s.key,enabled:s.enabled}))))}
 function saveFav(){localStorage.setItem("tvbox_favorites",JSON.stringify(favorites))}
 function saveHist(){localStorage.setItem("tvbox_history",JSON.stringify(history.slice(0,50)))}
 function saveTheme(){localStorage.setItem("tvbox_theme",currentTheme)}
@@ -811,7 +874,7 @@ async function probeOneSource(src){
 }
 let srcProbing=false;
 function paintSrcStatus(){
-  document.querySelectorAll("#sourceList .st-item").forEach(item=>{
+  document.querySelectorAll("#sourceList .st-item,#customSrcList .cust-item").forEach(item=>{
     const st=srcStatus[item.dataset.key],dot=item.querySelector(".src-dot"),tx=item.querySelector(".src-st");
     if(!dot)return;
     const bad=!!(st&&st.ch==="fail");
@@ -832,7 +895,7 @@ async function probeAllSources(){
     done++;if(btn)btn.textContent=`检测中 ${done}/${list.length}`;
     paintSrcStatus();
   });
-  saveSrcStatus();saveSrc();srcProbing=false;
+  saveSrcStatus();saveSrc();saveCustomSources();srcProbing=false;
   if(btn){btn.disabled=false;btn.textContent=label||"检测可用性"}
   renderSettings();updSrcCount();rebuildFilters();
   toast(fail?`检测完成：${list.length-fail} 个可用，${fail} 个已自动停用`:`检测完成：${list.length} 个源全部可用`);
@@ -1110,6 +1173,7 @@ function renderSettings(){
 
   const list=document.getElementById("sourceList");list.innerHTML="";
   sources.forEach((src,idx)=>{
+    if(src.custom)return;   /* 自定义源在「自定义源」分区单独管理，避免重复 */
     const item=document.createElement("div");item.className="st-item";item.dataset.key=src.key;
     const st=srcStatus[src.key],stText=st?(st.ch==="fail"?"不可用":(st.ch==="direct"?"直连":"代理")):"未检测";
     item.innerHTML=`<div class="left" style="flex:1;min-width:0">${iconTag('rss',22)}<div style="flex:1;min-width:0;overflow:hidden"><div class="t" style="display:flex;align-items:center;flex-wrap:wrap">${esc(src.name)}<i class="src-dot" data-st="${st?(st.ch==="fail"?"bad":"ok"):"unknown"}"></i><span class="src-st">${stText}</span></div><div class="s" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(src.api)}</div></div></div><div class="sw ${src.enabled?'on':''}" data-idx="${idx}"><div class="sw-track"></div><div class="sw-thumb"></div></div>`;
@@ -1120,8 +1184,219 @@ function renderSettings(){
   if(pb)pb.onclick=probeAllSources;
   if(pr)pr.onclick=()=>{if(!Object.keys(srcStatus).length){toast("暂无检测记录");return}srcStatus={};saveSrcStatus();renderSettings();toast("检测状态已重置")};
   paintSrcStatus();
+  renderCustomSrcList();
   updSrcCount();renderProxyUI();
 }
+/* ==================== 自定义源 ==================== */
+const CUSTOM_SRC_KEY="tvbox_custom_sources";
+function genSrcKey(api){let h=0;for(let i=0;i<api.length;i++){h=(h*31+api.charCodeAt(i))>>>0}return "cus_"+h.toString(36)}
+function normSrcApi(u){u=String(u||"").trim();return u.replace(/\?.*$/,"").replace(/\s+$/,"")}
+function loadCustomSources(){
+  customSources=[];
+  try{
+    const arr=JSON.parse(localStorage.getItem(CUSTOM_SRC_KEY)||"[]");
+    if(Array.isArray(arr))arr.forEach(function(x){
+      if(!x||typeof x!=="object")return;
+      const api=normSrcApi(x.api);
+      if(!/^https?:\/\//i.test(api))return;
+      customSources.push({key:x.key||genSrcKey(api),name:String(x.name||"自定义源").slice(0,40),api:api,type:1,enabled:x.enabled!==false,search:x.search!==false,cors:x.cors===true,custom:true});
+    });
+  }catch(e){customSources=[]}
+  mergeSources();
+}
+/* 自定义源与内置源合并；两者共用同一批对象引用，启停状态双向同步 */
+function mergeSources(){
+  const base=sources.filter(s=>!s.custom);
+  sources=base.concat(customSources);
+}
+function saveCustomSources(){try{localStorage.setItem(CUSTOM_SRC_KEY,JSON.stringify(customSources.map(s=>({key:s.key,name:s.name,api:s.api,enabled:s.enabled!==false,search:s.search!==false,cors:s.cors===true}))))}catch(e){}}
+function customByKey(key){return customSources.find(s=>s.key===key)}
+function upsertCustomSource(data){
+  const api=normSrcApi(data.api);
+  const key=data.key||genSrcKey(api);
+  const exist=customByKey(key);
+  const obj=exist||{key:key,name:data.name||"自定义源",api:api,type:1,enabled:true,search:true,cors:false,custom:true};
+  obj.name=String(data.name||obj.name).slice(0,40);
+  obj.api=api;obj.type=1;obj.custom=true;
+  if(data.search!==undefined)obj.search=!!data.search;
+  if(data.cors!==undefined)obj.cors=!!data.cors;
+  if(data.enabled!==undefined)obj.enabled=!!data.enabled;
+  if(!exist)customSources.push(obj);
+  mergeSources();saveCustomSources();saveSrc();
+  return obj;
+}
+function removeCustomSource(key){
+  customSources=customSources.filter(s=>s.key!==key);
+  delete srcStatus[key];
+  mergeSources();saveCustomSources();saveSrc();saveSrcStatus();
+}
+/* 测试自定义源：直连与内置代理并行跑，谁先返回列表就算可用，整轮最多等 cap 毫秒 */
+function raceOk(jobs,cap){
+  return new Promise(function(resolve){
+    let done=false;
+    const finish=function(v){if(done)return;done=true;resolve(v)};
+    jobs.forEach(function(j){j.then(function(v){if(v)finish(true)}).catch(function(){})});
+    setTimeout(function(){finish(false)},cap);
+  });
+}
+async function testCustomSource(src){
+  const u1=buildUrl(src,{ac:"list",pg:1});
+  const phase1=[(async()=>{try{const d=await fetchJson(u1,8000);return d&&Array.isArray(d.list)}catch(e){return false}})()];
+  CORS_PROXIES.forEach(function(_,p){phase1.push((async()=>{try{const d=await fetchJson(proxyUrl(u1,p),12000);return d&&Array.isArray(d.list)}catch(e){return false}})())});
+  if(await raceOk(phase1,12000))return true;
+  const u2=buildUrl(src,{ac:"videolist",pg:1});
+  const phase2=CORS_PROXIES.map(function(_,p){return (async()=>{try{const d=await fetchJson(proxyUrl(u2,p),12000);return d&&Array.isArray(d.list)}catch(e){return false}})()});
+  return await raceOk(phase2,10000);
+}
+function renderCustomSrcList(){
+  const box=document.getElementById("customSrcList");if(!box)return;
+  box.innerHTML="";
+  if(!customSources.length){
+    box.innerHTML='<div class="cust-empty">还没有自定义源。点「添加源」填入 CMS 采集接口，或用「批量导入」导入 TVBox 配置。自定义源只保存在本机浏览器，不会上传到服务器。</div>';
+    return;
+  }
+  customSources.forEach(function(src){
+    const st=srcStatus[src.key];
+    const stText=st?(st.ch==="fail"?"不可用":(st.ch==="direct"?"直连":"代理")):"未检测";
+    const div=document.createElement("div");div.className="cust-item";div.dataset.key=src.key;
+    div.innerHTML='<div class="ci-main"><div class="ci-name">'+esc(src.name)+'<i class="src-dot" data-st="'+(st?(st.ch==="fail"?"bad":"ok"):"unknown")+'"></i><span class="src-st">'+stText+'</span></div><div class="ci-api">'+esc(src.api)+'</div></div>'+
+      '<div class="ci-act"><button class="ci-btn" data-act="edit" title="编辑"><iconify-icon icon="lucide:pencil"></iconify-icon></button><button class="ci-btn del" data-act="del" title="删除"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></div>'+
+      '<div class="sw '+(src.enabled?"on":"")+'" data-key="'+esc(src.key)+'"><div class="sw-track"></div><div class="sw-thumb"></div></div>';
+    box.appendChild(div);
+  });
+  box.querySelectorAll(".sw").forEach(function(sw){
+    sw.addEventListener("click",function(){
+      const s=customByKey(sw.dataset.key);if(!s)return;
+      s.enabled=!s.enabled;sw.classList.toggle("on",s.enabled);
+      saveCustomSources();saveSrc();updSrcCount();rebuildFilters();
+      toast(s.name+" 已"+(s.enabled?"启用":"禁用"));
+    });
+  });
+  box.querySelectorAll(".ci-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      const item=btn.closest(".cust-item");if(!item)return;
+      const key=item.dataset.key,s=customByKey(key);if(!s)return;
+      if(btn.dataset.act==="edit"){openCustModal(key);return}
+      if(btn.dataset.act==="del"){
+        if(!confirm("删除自定义源「"+s.name+"」？"))return;
+        removeCustomSource(key);renderSettings();updSrcCount();rebuildFilters();
+        toast("已删除自定义源");
+      }
+    });
+  });
+}
+/* ---------- 添加 / 编辑 ---------- */
+let custEditingKey=null,custForceSave=false;
+function openCustModal(key){
+  custEditingKey=key||null;custForceSave=false;
+  const src=key?customByKey(key):null;
+  document.getElementById("custModalTitle").textContent=src?"编辑自定义源":"添加自定义源";
+  document.getElementById("custName").value=src?src.name:"";
+  document.getElementById("custApi").value=src?src.api:"";
+  document.getElementById("custSearch").checked=src?src.search!==false:true;
+  document.getElementById("custCors").checked=src?src.cors===true:false;
+  document.getElementById("custTip").textContent="地址填到 /provide/vod/ 即可，ac、pg、wd 等参数会自动补上。保存前会先测试接口；测试失败可以再点一次，强行保存为停用状态。";
+  document.getElementById("custSaveBtn").textContent="测试并保存";
+  document.getElementById("custSaveBtn").disabled=false;
+  document.getElementById("custModal").classList.add("show");
+}
+function closeCustModal(){document.getElementById("custModal").classList.remove("show");custEditingKey=null}
+document.getElementById("custAddBtn").addEventListener("click",function(){openCustModal(null)});
+document.getElementById("custCancelBtn").addEventListener("click",closeCustModal);
+document.getElementById("custModal").addEventListener("click",function(e){if(e.target===this)closeCustModal()});
+document.getElementById("custSaveBtn").addEventListener("click",async function(){
+  const name=document.getElementById("custName").value.trim();
+  const api=normSrcApi(document.getElementById("custApi").value);
+  const tip=document.getElementById("custTip");
+  if(!/^https?:\/\//i.test(api)){tip.textContent="接口地址需以 http:// 或 https:// 开头";return}
+  if(!name){tip.textContent="请填写源名称";return}
+  const search=document.getElementById("custSearch").checked;
+  const cors=document.getElementById("custCors").checked;
+  const editing=custEditingKey?customByKey(custEditingKey):null;
+  const btn=this;btn.disabled=true;btn.textContent="测试中…";
+  const tmp={key:genSrcKey(api),name:name,api:api,type:1,enabled:editing?editing.enabled:true,search:search,cors:cors,custom:true};
+  const ok=await testCustomSource(tmp);
+  btn.disabled=false;btn.textContent="测试并保存";
+  if(!ok){
+    if(!custForceSave){
+      custForceSave=true;
+      tip.textContent="接口测试失败：直连和内置代理都没取到数据。再点一次「测试并保存」可强行保存（新源默认停用）。";
+      return;
+    }
+    if(!editing)tmp.enabled=false;
+  }
+  if(editing)tmp.key=editing.key;
+  else{
+    const dup=customSources.find(s=>s.api===api);
+    if(dup)tmp.key=dup.key;
+  }
+  const isNew=!customByKey(tmp.key);
+  upsertCustomSource(tmp);
+  closeCustModal();
+  renderSettings();updSrcCount();rebuildFilters();
+  toast(isNew?"自定义源已添加":"自定义源已更新");
+});
+/* ---------- 批量导入 ---------- */
+async function fetchConfigJson(url){
+  try{const d=await fetchJson(url,10000);return d;}catch(e){}
+  for(let i=0;i<CORS_PROXIES.length;i++){
+    try{const d=await fetchJson(proxyUrl(url,i),15000);return d;}catch(e){}
+  }
+  return null;
+}
+function parseImportSites(obj){
+  const out=[];let skipped=0;
+  const push=function(name,api,extra){
+    const a=normSrcApi(api);
+    if(!/^https?:\/\//i.test(a)){skipped++;return}
+    if(!/provide\/vod/i.test(a)&&!/api\.php/i.test(a)){skipped++;return}
+    out.push({name:String(name||"自定义源").slice(0,40),api:a,enabled:true,search:true,cors:!!(extra&&extra.cors)});
+  };
+  if(!obj)return{list:out,skipped:skipped};
+  if(Array.isArray(obj)){
+    obj.forEach(function(x){if(typeof x==="string")push("自定义源",x,null);else if(x&&x.api)push(x.name||x.key,x.api,x)});
+    return{list:out,skipped:skipped};
+  }
+  if(Array.isArray(obj.sites)){
+    obj.sites.forEach(function(s){if(s&&s.api)push(s.name||s.key,s.api,s)});
+    return{list:out,skipped:skipped};
+  }
+  if(obj.api){push(obj.name,obj.api,obj);return{list:out,skipped:skipped}}
+  return{list:out,skipped:skipped};
+}
+document.getElementById("custImportBtn").addEventListener("click",function(){
+  document.getElementById("custImportText").value="";
+  document.getElementById("custImportTip").textContent="";
+  document.getElementById("custImportModal").classList.add("show");
+});
+document.getElementById("custImportCancel").addEventListener("click",function(){document.getElementById("custImportModal").classList.remove("show")});
+document.getElementById("custImportModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
+document.getElementById("custImportGo").addEventListener("click",async function(){
+  const ta=document.getElementById("custImportText");
+  const tip=document.getElementById("custImportTip");
+  const text=(ta.value||"").trim();
+  if(!text){tip.textContent="请粘贴 JSON，或填写配置地址";return}
+  const btn=this;btn.disabled=true;btn.textContent="导入中…";
+  let obj=null;
+  if(/^https?:\/\//i.test(text)){
+    tip.textContent="正在获取配置…";
+    obj=await fetchConfigJson(text);
+    if(!obj){btn.disabled=false;btn.textContent="导入";tip.textContent="配置获取失败：直连和内置代理都取不到";return}
+  }else{
+    try{obj=JSON.parse(text);}catch(e){btn.disabled=false;btn.textContent="导入";tip.textContent="JSON 解析失败，请检查格式";return}
+  }
+  const parsed=parseImportSites(obj);
+  let added=0,updated=0;
+  parsed.list.forEach(function(s){
+    const old=customSources.find(x=>x.api===s.api);
+    if(old){old.name=s.name||old.name;updated++;return}
+    upsertCustomSource(s);added++;
+  });
+  btn.disabled=false;btn.textContent="导入";
+  document.getElementById("custImportModal").classList.remove("show");
+  renderSettings();updSrcCount();rebuildFilters();
+  toast("导入完成：新增 "+added+" 个"+(updated?"，更新 "+updated+" 个":"")+(parsed.skipped?"，跳过 "+parsed.skipped+" 个非 CMS 接口":""));
+});
 function renderProxyUI(){
   document.querySelectorAll("#corsModeOptions .limit-btn").forEach(btn=>{
     btn.classList.toggle("active",corsMode===btn.dataset.mode);
