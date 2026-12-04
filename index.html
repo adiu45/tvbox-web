@@ -503,7 +503,8 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .speed-item{padding:8px 16px;color:#fff;font-size:13px;cursor:pointer;text-align:center;transition:background .15s}
 .speed-item:hover{background:rgba(255,255,255,0.1)}
 .speed-item.active{color:var(--p);font-weight:600}
-.ext-menu{position:absolute;bottom:48px;right:8px;background:rgba(0,0,0,0.92);border-radius:12px;padding:8px 0;display:none;flex-direction:column;min-width:150px;z-index:20}
+.ext-wrap{position:relative;display:flex;flex:0 0 auto}
+.ext-menu{position:absolute;bottom:44px;right:0;background:rgba(0,0,0,0.92);border-radius:12px;padding:8px 0;display:none;flex-direction:column;min-width:150px;z-index:30}
 .ext-menu.show{display:flex}
 .ext-item{padding:9px 16px;color:#fff;font-size:13px;cursor:pointer;text-align:center;white-space:nowrap}
 .ext-item:hover{background:rgba(255,255,255,0.1)}
@@ -1186,14 +1187,16 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
             </div>
           </button>
           <button class="ctrl-btn" id="btnCast" title="投屏"><iconify-icon icon="lucide:cast"></iconify-icon></button>
-          <button class="ctrl-btn" id="btnExtPlayer" title="用外部播放器打开">
-            <iconify-icon icon="lucide:external-link"></iconify-icon>
-            <div class="ext-menu" id="extMenu">
-              <div class="ext-item" data-ext="iina">IINA<span class="ext-hint">macOS</span></div>
-              <div class="ext-item" data-ext="vlc">VLC<span class="ext-hint">Android / iOS / 桌面</span></div>
-              <div class="ext-item" data-ext="copy">复制播放地址</div>
+          <div class="ext-wrap">
+            <button class="ctrl-btn" id="btnExtPlayer" title="用外部播放器打开" aria-haspopup="menu">
+              <iconify-icon icon="lucide:external-link"></iconify-icon>
+            </button>
+            <div class="ext-menu" id="extMenu" role="menu">
+              <div class="ext-item" data-ext="iina" role="menuitem">IINA<span class="ext-hint">macOS</span></div>
+              <div class="ext-item" data-ext="vlc" role="menuitem">VLC<span class="ext-hint">Android / iOS / 桌面</span></div>
+              <div class="ext-item" data-ext="copy" role="menuitem">复制播放地址</div>
             </div>
-          </button>
+          </div>
           <button class="ctrl-btn" id="btnEpisodes">
             <iconify-icon icon="lucide:list-video"></iconify-icon>
             <span id="fsEpBtnLabel">选集</span>
@@ -3715,9 +3718,15 @@ function openExternal(kind){
   if(/\/share\//i.test(u)){toast("播放地址还在解析，请稍后重试");return}
   const link=extBuildLink(kind,u);
   if(!link){toast("当前地址无法交给外部播放器");return}
-  if(kind==="iina")toast("正在尝试打开 IINA…");
-  else if(kind==="vlc")toast("正在尝试打开 VLC…");
-  location.href=link;
+  if(kind==="iina")toast("正在尝试打开 IINA，若没反应请用「复制播放地址」");
+  else if(kind==="vlc")toast("正在尝试打开 VLC，若没反应请用「复制播放地址」");
+  /* 用真实 <a> 触发比 location.href 更可靠，自定义协议需要用户手势 */
+  try{
+    const a=document.createElement("a");
+    a.href=link;a.style.display="none";a.rel="noopener";
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>a.remove(),800);
+  }catch(e){location.href=link;}
 }
 document.getElementById("btnExtPlayer").addEventListener("click",(e)=>{
   e.stopPropagation();
@@ -3725,6 +3734,8 @@ document.getElementById("btnExtPlayer").addEventListener("click",(e)=>{
   speedMenu.classList.remove("show");hideQualityMenu();hideRatioMenu();
 });
 document.addEventListener("click",(e)=>{if(!e.target.closest("#btnExtPlayer"))extMenu.classList.remove("show");});
+/* 长按/右键也能打开菜单，方便在触屏上使用 */
+document.getElementById("btnExtPlayer").addEventListener("contextmenu",(e)=>{e.preventDefault();extMenu.classList.add("show");});
 extMenu.querySelectorAll(".ext-item").forEach(item=>{item.addEventListener("click",(e)=>{e.stopPropagation();extMenu.classList.remove("show");openExternal(item.dataset.ext);});});
 document.getElementById("btnRatio").addEventListener("click",(e)=>{e.stopPropagation();document.getElementById("ratioMenu").classList.toggle("show");speedMenu.classList.remove("show");hideQualityMenu();});
 document.querySelectorAll(".ratio-item").forEach(item=>{item.addEventListener("click",(e)=>{e.stopPropagation();setRatio(item.dataset.ratio);})});
