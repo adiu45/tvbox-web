@@ -1885,6 +1885,9 @@ function buildUrl(src,params){let url=src.api;if(!url.endsWith("/"))url+="/";ret
 /* 内置 CORS 代理链：按顺序尝试，第一个失败自动换下一个。刻意不开放自定义——填错一个地址会让整站取数失败。 */
 /* 该代理只转发路径，query 必须放在代理自己的 ? 之后；整段 encode 会导致 ac/wd/pg 全部丢失 */
 const CORS_PROXIES=[
+  /* 自建 Cloudflare Pages 代理（优先，无第三方额度限制） */
+  function(u){return "https://tvbox-cors-proxy-adiu.pages.dev/?url="+encodeURIComponent(u);},
+  /* 公共备用：该代理只转发路径，query 必须放在代理自己的 ? 之后 */
   function(u){
     var i=u.indexOf("?");
     var base=i<0?u:u.slice(0,i);
@@ -2802,11 +2805,15 @@ async function playEp(idx){
   startLoading();
   /* 非凡等源返回 /share/xxx 播放页，需要从页面里取出真正的 m3u8 地址 */
   if(/\/share\//i.test(url)){
-    try{
-      const html=await (await fetch(proxyUrl(url,0),{referrerPolicy:"no-referrer"})).text();
-      const m=html.match(/(?:const|let|var)\s+url\s*=\s*["']([^"']+\.m3u8[^"']*)["']/);
-      if(m)url=new URL(m[1],url).href;
-    }catch(e){}
+    /* 依次尝试：直连 → 各代理。部分播放页会按出口 IP 地区拒绝，单一路径不可靠 */
+    const cands=[url].concat(CORS_PROXIES.map((_,i)=>proxyUrl(url,i)));
+    for(const c of cands){
+      try{
+        const html=await (await fetch(c,{referrerPolicy:"no-referrer"})).text();
+        const m=html.match(/(?:const|let|var)\s+url\s*=\s*["']([^"']+\.m3u8[^"']*)["']/);
+        if(m){url=new URL(m[1],url).href;break;}
+      }catch(e){}
+    }
   }
   const isM3u8=url.includes(".m3u8")||url.includes("?v=m3u8")||url.includes("/hls/");
   playerCurUrl=url;playerCurM3u8=isM3u8;
