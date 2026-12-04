@@ -309,6 +309,10 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .video-wrap.ratio-4-3 video{object-fit:fill}
 .video-wrap.ratio-1-1{aspect-ratio:1/1}
 .video-wrap.ratio-1-1 video{object-fit:fill}
+/* 非全屏：16:9 视频在高窗口下会超过可视高度，导致底部控制条跑到屏幕外。
+   这里把高度限制在「视口 - 顶栏」，视频用 contain 在框内留黑边。 */
+.player-overlay:not(.fs-mode) .video-wrap.ratio-auto{max-height:calc(100vh - 57px);max-height:calc(100dvh - 57px)}
+.player-overlay:not(.fs-mode) .video-wrap.ratio-auto video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .player-overlay.fs-mode{position:fixed;top:50%;left:50%;transform-origin:center center;background:#000;z-index:300;overflow:hidden;flex-direction:row}
 .player-overlay.fs-mode .player-header{display:none !important}
 .player-overlay.fs-mode .player-body{display:none !important}
@@ -3566,6 +3570,9 @@ function setRatio(ratio){
 }
 const videoControls=document.getElementById("videoControls");
 ["mousemove","mousedown","click","touchstart","pointerdown"].forEach(ev=>{videoControls.addEventListener(ev,()=>{showControls();},{passive:true});});
+/* 控制条隐藏时 pointer-events:none，鼠标在画面上移动也要能重新呼出 */
+videoWrap.addEventListener("mousemove",()=>{showControls();},{passive:true});
+videoWrap.addEventListener("touchstart",()=>{showControls();},{passive:true});
 videoEl.addEventListener("pause",()=>{showControls();});
 videoEl.addEventListener("play",()=>{showControls();});
 function showControls(){
@@ -3670,8 +3677,35 @@ function applyFsLayout(){
   else{playerOverlay.style.left="";playerOverlay.style.transform=needRotate?"translate(-50%, -50%) rotate(90deg)":"translate(-50%, -50%)";}
 }
 function clearFsLayout(){playerOverlay.style.width="";playerOverlay.style.height="";playerOverlay.style.transform="";playerOverlay.style.left="";if(typeof wtApplyDockLayout==="function")wtApplyDockLayout();}
-function enterFsMode(){isFs=true;playerOverlay.classList.add("fs-mode");applyFsLayout();updateFsEpName();showControls();}
-function exitFsMode(){if(typeof wtExitLandscape==="function")wtExitLandscape();isFs=false;playerOverlay.classList.remove("fs-mode");playerOverlay.classList.remove("show-controls");clearFsLayout();closeFsEpModal();closePsModal();hideLpBadge();clearTimeout(_lpTimer);if(_lpActive){videoEl.playbackRate=vidSpeed||1;_lpActive=false;}}
+async function enterFsMode(){
+  /* 先请求浏览器全屏（桌面/安卓可隐藏地址栏，手机横屏时不再露出系统栏） */
+  if(!document.fullscreenElement){
+    const el=playerOverlay;
+    try{
+      if(el.requestFullscreen)await el.requestFullscreen({navigationUI:"hide"});
+      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+    }catch(e){}
+  }
+  isFs=true;playerOverlay.classList.add("fs-mode");applyFsLayout();updateFsEpName();showControls();
+  if(document.fullscreenElement){
+    try{if(screen.orientation&&screen.orientation.lock&&window.innerHeight>window.innerWidth)await screen.orientation.lock("landscape");}catch(e){}
+  }else if(!playerOverlay.requestFullscreen&&videoEl.webkitEnterFullscreen){
+    /* iPhone Safari 不支持元素全屏，用原生视频全屏（系统栏会完全隐藏） */
+    try{videoEl.webkitEnterFullscreen();}catch(e){}
+  }
+  applyFsLayout();
+}
+function exitFsMode(){
+  isFs=false;
+  if(typeof wtExitLandscape==="function")wtExitLandscape();
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+  try{if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}
+  playerOverlay.classList.remove("fs-mode");playerOverlay.classList.remove("show-controls");clearFsLayout();closeFsEpModal();closePsModal();hideLpBadge();clearTimeout(_lpTimer);if(_lpActive){videoEl.playbackRate=vidSpeed||1;_lpActive=false;}
+}
+/* 用户按 Esc / 手势退出系统全屏时，同步退出站点全屏状态 */
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&isFs)exitFsMode();});
+document.addEventListener("webkitfullscreenchange",()=>{if(!document.webkitFullscreenElement&&isFs)exitFsMode();});
+videoEl.addEventListener("webkitendfullscreen",()=>{if(isFs)exitFsMode();});
 document.getElementById("btnFullscreen").addEventListener("click",(e)=>{e.stopPropagation();if(!isFs)enterFsMode();else exitFsMode();});
 window.addEventListener("resize",()=>{if(isFs)applyFsLayout()});
 window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(isFs)applyFsLayout()},120)});
