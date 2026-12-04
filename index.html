@@ -1883,9 +1883,14 @@ function applyTheme(name){
 }
 function buildUrl(src,params){let url=src.api;if(!url.endsWith("/"))url+="/";return url+"?"+new URLSearchParams(params).toString();}
 /* 内置 CORS 代理链：按顺序尝试，第一个失败自动换下一个。刻意不开放自定义——填错一个地址会让整站取数失败。 */
+/* 该代理只转发路径，query 必须放在代理自己的 ? 之后；整段 encode 会导致 ac/wd/pg 全部丢失 */
 const CORS_PROXIES=[
-  function(u){return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(u);},
-  function(u){return "https://corsmirror.com/v1?url="+encodeURIComponent(u);}
+  function(u){
+    var i=u.indexOf("?");
+    var base=i<0?u:u.slice(0,i);
+    var q=i<0?"":u.slice(i);
+    return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(base)+q;
+  }
 ];
 function proxyUrl(url,idx){return (CORS_PROXIES[idx||0]||CORS_PROXIES[0])(url);}
 /* 并发限流：源多了以后一次全扑上去会被代理/浏览器排队拖垮 */
@@ -1973,8 +1978,8 @@ async function apiFetch(url,src,timeoutMs){
   }
   throw err||new Error("代理不可用");
 }
-async function apiList(src,page,wd,t){
-  const params={ac:"list",pg:page};if(wd)params.wd=wd;if(t)params.t=t;
+async function apiList(src,page,wd,t,full){
+  const params={ac:full?"detail":"list",pg:page};if(wd)params.wd=wd;if(t)params.t=t;
   try{
     const data=await apiFetch(buildUrl(src,params),src,12000);
     if(data&&Array.isArray(data.list))return{ok:true,list:data.list.map(it=>({...it,_source:src.name,_sourceKey:src.key,_api:src.api})),total:data.total||data.list.length,pagecount:data.pagecount||1};
@@ -2101,7 +2106,7 @@ async function loadHomeFeed(force){
   if(!srcs.length)return;
   const grid=document.getElementById("homeRecGrid");
   if(grid&&!homeFeed){grid.innerHTML="";grid.appendChild(skel(6,"lg"));}
-  const results=await mapLimit(srcs,6,s=>apiList(s,1,"",""));
+  const results=await mapLimit(srcs,6,s=>apiList(s,1,"","",true));
   const seen={},list=[];
   results.forEach(r=>{if(!r.ok||!r.list)return;r.list.forEach(it=>{const k=it.vod_id+"|"+it._sourceKey;if(!seen[k]){seen[k]=1;list.push(it)}})});
   list.sort((a,b)=>String(b.vod_time||"").localeCompare(String(a.vod_time||"")));
@@ -2784,17 +2789,25 @@ async function openPlayer(it,opts){
 }
 function selSrc(name){playerSrc=name;document.querySelectorAll(".source-tab").forEach(t=>t.classList.toggle("active",t.textContent===name));renderEps();updateFsEpName();}
 function renderEps(){const grid=document.getElementById("episodeGrid");grid.innerHTML="";const eps=playerSources[playerSrc]||[];eps.forEach((ep,i)=>{const btn=document.createElement("button");btn.className="ep-btn"+(i===playerEp?" active":"");btn.textContent=ep.name||`第${i+1}集`;btn.addEventListener("click",()=>playEp(i));grid.appendChild(btn)});epActsRefresh();}
-function playEp(idx){
+async function playEp(idx){
   const eps=playerSources[playerSrc]||[];
   if(!eps[idx]||!eps[idx].url){toast("该集暂无播放链接");return}
   adSkipReset();savePosition();playerEp=idx;videoEl._skipEnding=false;videoEl._posKey=posKey(playerItem)+"|"+idx;
   document.querySelectorAll(".ep-btn").forEach((b,i)=>b.classList.toggle("active",i===idx));
-  const url=eps[idx].url;
+  let url=eps[idx].url;
   if(hlsInst){hlsInst.destroy();hlsInst=null}
   videoEl.pause();videoEl.removeAttribute("src");videoEl.load();
   videoEl.oncanplay=null;videoEl.onerror=null;videoEl.onloadedmetadata=null;
   currentQuality=-1;hideQualityMenu();
   startLoading();
+  /* 非凡等源返回 /share/xxx 播放页，需要从页面里取出真正的 m3u8 地址 */
+  if(/\/share\//i.test(url)){
+    try{
+      const html=await (await fetch(proxyUrl(url,0),{referrerPolicy:"no-referrer"})).text();
+      const m=html.match(/(?:const|let|var)\s+url\s*=\s*["']([^"']+\.m3u8[^"']*)["']/);
+      if(m)url=new URL(m[1],url).href;
+    }catch(e){}
+  }
   const isM3u8=url.includes(".m3u8")||url.includes("?v=m3u8")||url.includes("/hls/");
   playerCurUrl=url;playerCurM3u8=isM3u8;
   const canPlay=()=>{
