@@ -503,6 +503,11 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .speed-item{padding:8px 16px;color:#fff;font-size:13px;cursor:pointer;text-align:center;transition:background .15s}
 .speed-item:hover{background:rgba(255,255,255,0.1)}
 .speed-item.active{color:var(--p);font-weight:600}
+.ext-menu{position:absolute;bottom:48px;right:8px;background:rgba(0,0,0,0.92);border-radius:12px;padding:8px 0;display:none;flex-direction:column;min-width:150px;z-index:20}
+.ext-menu.show{display:flex}
+.ext-item{padding:9px 16px;color:#fff;font-size:13px;cursor:pointer;text-align:center;white-space:nowrap}
+.ext-item:hover{background:rgba(255,255,255,0.1)}
+.ext-item .ext-hint{display:block;font-size:10px;color:rgba(255,255,255,0.45);margin-top:1px}
 .player-loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:15;backdrop-filter:blur(2px)}
 .player-loading.show{display:flex}
 .load-box{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 32px;border-radius:20px;background:rgba(0,0,0,0.55);min-width:180px}
@@ -1181,6 +1186,14 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
             </div>
           </button>
           <button class="ctrl-btn" id="btnCast" title="投屏"><iconify-icon icon="lucide:cast"></iconify-icon></button>
+          <button class="ctrl-btn" id="btnExtPlayer" title="用外部播放器打开">
+            <iconify-icon icon="lucide:external-link"></iconify-icon>
+            <div class="ext-menu" id="extMenu">
+              <div class="ext-item" data-ext="iina">IINA<span class="ext-hint">macOS</span></div>
+              <div class="ext-item" data-ext="vlc">VLC<span class="ext-hint">Android / iOS / 桌面</span></div>
+              <div class="ext-item" data-ext="copy">复制播放地址</div>
+            </div>
+          </button>
           <button class="ctrl-btn" id="btnEpisodes">
             <iconify-icon icon="lucide:list-video"></iconify-icon>
             <span id="fsEpBtnLabel">选集</span>
@@ -3661,6 +3674,58 @@ document.getElementById("btnSpeed").addEventListener("click",(e)=>{e.stopPropaga
 document.addEventListener("click",(e)=>{if(!e.target.closest("#btnSpeed"))speedMenu.classList.remove("show")});
 speedMenu.querySelectorAll(".speed-item").forEach(item=>{item.addEventListener("click",(e)=>{e.stopPropagation();vidSpeed=parseFloat(item.dataset.speed);videoEl.playbackRate=vidSpeed;speedMenu.querySelectorAll(".speed-item").forEach(s=>s.classList.remove("active"));item.classList.add("active");speedMenu.classList.remove("show");document.querySelector("#btnSpeed span").textContent=vidSpeed+"x";})});
 document.getElementById("btnQuality").addEventListener("click",(e)=>{e.stopPropagation();document.getElementById("qualityMenu").classList.toggle("show");speedMenu.classList.remove("show");document.getElementById("ratioMenu").classList.remove("show");});
+/* ---------- 外部播放器 ---------- */
+const extMenu=document.getElementById("extMenu");
+function extCopy(text){
+  const done=()=>toast("播放地址已复制");
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,()=>extCopyFallback(text));return}
+  extCopyFallback(text);
+}
+function extCopyFallback(text){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand("copy");toast("播放地址已复制");}catch(e){toast("复制失败，请手动复制")}
+  ta.remove();
+}
+function extStreamUrl(){
+  if(playerCurUrl&&/^https?:/i.test(playerCurUrl))return playerCurUrl;
+  const eps=playerSources[playerSrc]||[];const ep=eps[playerEp];
+  return ep&&ep.url?ep.url:"";
+}
+function extBuildLink(kind,u,ua){
+  ua=ua||navigator.userAgent;
+  if(kind==="iina")return "iina://weblink?url="+encodeURIComponent(u);
+  if(kind==="vlc"){
+    const m=u.match(/^(https?):\/\/([^#]+)$/i);
+    if(!m)return "";
+    const scheme=m[1].toLowerCase(),rest=m[2];
+    if(/android/i.test(ua)){
+      const title=encodeURIComponent((playerItem&&playerItem.vod_name)||"");
+      return "intent://"+rest+"#Intent;package=org.videolan.vlc;action=android.intent.action.VIEW;type=video/*;scheme="+scheme+";S.title="+title+";end";
+    }
+    if(/iphone|ipad|ipod/i.test(ua))return "vlc-x-callback://x-callback-url/stream?url="+encodeURIComponent(u);
+    return "vlc://"+u;
+  }
+  return "";
+}
+function openExternal(kind){
+  const u=extStreamUrl();
+  if(!u){toast("请先开始播放");return}
+  if(kind==="copy"){extCopy(u);return}
+  if(/\/share\//i.test(u)){toast("播放地址还在解析，请稍后重试");return}
+  const link=extBuildLink(kind,u);
+  if(!link){toast("当前地址无法交给外部播放器");return}
+  if(kind==="iina")toast("正在尝试打开 IINA…");
+  else if(kind==="vlc")toast("正在尝试打开 VLC…");
+  location.href=link;
+}
+document.getElementById("btnExtPlayer").addEventListener("click",(e)=>{
+  e.stopPropagation();
+  extMenu.classList.toggle("show");
+  speedMenu.classList.remove("show");hideQualityMenu();hideRatioMenu();
+});
+document.addEventListener("click",(e)=>{if(!e.target.closest("#btnExtPlayer"))extMenu.classList.remove("show");});
+extMenu.querySelectorAll(".ext-item").forEach(item=>{item.addEventListener("click",(e)=>{e.stopPropagation();extMenu.classList.remove("show");openExternal(item.dataset.ext);});});
 document.getElementById("btnRatio").addEventListener("click",(e)=>{e.stopPropagation();document.getElementById("ratioMenu").classList.toggle("show");speedMenu.classList.remove("show");hideQualityMenu();});
 document.querySelectorAll(".ratio-item").forEach(item=>{item.addEventListener("click",(e)=>{e.stopPropagation();setRatio(item.dataset.ratio);})});
 function hideRatioMenu(){document.getElementById("ratioMenu").classList.remove("show")}
