@@ -1881,14 +1881,14 @@ function dlInit(){
 
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dlInit);else dlInit();
 
-function toast(msg){
+function toast(msg,ms){
   const useFs = isFs && playerOverlay && playerOverlay.classList.contains("active");
   const el = useFs ? document.getElementById("fsToast") : document.getElementById("toast");
   if(!el) return;
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(el._t);
-  el._t = setTimeout(()=>el.classList.remove("show"), 2200);
+  el._t = setTimeout(()=>el.classList.remove("show"), ms||2200);
 }
 function fmtTime(sec){if(!isFinite(sec))return"00:00";const m=Math.floor(sec/60),s=Math.floor(sec%60);return`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`}
 function applyTheme(name){
@@ -3718,8 +3718,8 @@ function openExternal(kind){
   if(/\/share\//i.test(u)){toast("播放地址还在解析，请稍后重试");return}
   const link=extBuildLink(kind,u);
   if(!link){toast("当前地址无法交给外部播放器");return}
-  if(kind==="iina")toast("正在尝试打开 IINA，若没反应请用「复制播放地址」");
-  else if(kind==="vlc")toast("正在尝试打开 VLC，若没反应请用「复制播放地址」");
+  if(kind==="iina")toast("正在打开 IINA…若没反应，请在菜单里选「复制播放地址」",6000);
+  else if(kind==="vlc")toast("正在打开 VLC…若没反应，请在菜单里选「复制播放地址」",6000);
   /* 用真实 <a> 触发比 location.href 更可靠，自定义协议需要用户手势 */
   try{
     const a=document.createElement("a");
