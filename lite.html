@@ -770,8 +770,15 @@ function buildUrl(src,params){
 }
 /* 内置 CORS 代理链：失败自动换下一个，不开放自定义 */
 const CORS_PROXIES=[
-  function(u){return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(u);},
-  function(u){return "https://corsmirror.com/v1?url="+encodeURIComponent(u);}
+  /* 自建 Cloudflare Pages 代理（优先） */
+  function(u){return "https://tvbox-cors-proxy-adiu.pages.dev/?url="+encodeURIComponent(u);},
+  /* 公共备用：该代理只转发路径，query 必须放在代理自己的 ? 之后 */
+  function(u){
+    var i=u.indexOf("?");
+    var base=i<0?u:u.slice(0,i);
+    var q=i<0?"":u.slice(i);
+    return "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/"+encodeURIComponent(base)+q;
+  }
 ];
 function proxyUrl(url,idx){return (CORS_PROXIES[idx||0]||CORS_PROXIES[0])(url);}
 /* 并发限流 */
@@ -1234,12 +1241,12 @@ function renderEps(){
   eps.forEach((ep,i)=>{const btn=document.createElement("button");btn.className="ep-btn"+(i===playerEp?" active":"");btn.textContent=ep.name||`第${i+1}集`;btn.addEventListener("click",()=>playEp(i));grid.appendChild(btn)});
 }
 
-function playEp(idx){
+async function playEp(idx){
   const eps=playerSources[playerSrc]||[];
   if(!eps[idx]||!eps[idx].url){toast("该集暂无播放链接");return}
   playerEp=idx;
   document.querySelectorAll(".ep-btn").forEach((b,i)=>b.classList.toggle("active",i===idx));
-  const url=eps[idx].url;
+  let url=eps[idx].url;
 
   if(hlsInst){hlsInst.destroy();hlsInst=null}
   videoEl.pause();
@@ -1252,6 +1259,18 @@ function playEp(idx){
   hideQualityMenu();
 
   startLoading();
+
+  /* 非凡等源返回 /share/xxx 播放页，需要从页面里取出真正的 m3u8 地址 */
+  if(/\/share\//i.test(url)){
+    const cands=[url].concat(CORS_PROXIES.map((_,i)=>proxyUrl(url,i)));
+    for(const c of cands){
+      try{
+        const html=await (await fetch(c,{referrerPolicy:"no-referrer"})).text();
+        const m=html.match(/(?:const|let|var)\s+url\s*=\s*["']([^"']+\.m3u8[^"']*)["']/);
+        if(m){url=new URL(m[1],url).href;break;}
+      }catch(e){}
+    }
+  }
 
   const isM3u8=url.includes(".m3u8")||url.includes("?v=m3u8")||url.includes("/hls/");
   const canPlay=()=>{stopLoading();showControls();};
