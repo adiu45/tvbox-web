@@ -687,7 +687,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
               <div class="speed-item" data-speed="5">5x</div>
             </div>
           </button>
-          <button class="ctrl-btn" id="btnEpisodes">
+          <button class="ctrl-btn" id="btnSkipAd" title="跳过广告" onclick="manualAdSkip()"><span>跳过广告</span></button><button class="ctrl-btn" id="btnEpisodes">
             <iconify-icon icon="lucide:list-video"></iconify-icon>
             <span id="fsEpBtnLabel">选集</span>
           </button>
@@ -1970,7 +1970,7 @@ function seekRelative(sec){
   seekLockUntil=Date.now()+500;
   toast((sec>0?"前进 ":"后退 ")+Math.abs(sec)+" 秒");
 }
-function seekPercent(pct){
+function manualAdSkip(){if(!videoEl||!videoEl.duration||videoEl.duration<=1)return;var t=Math.min(videoEl.duration-1,videoEl.currentTime+30);if(t<=videoEl.currentTime)return;videoEl.currentTime=t;toast("已跳过 30 秒");}function seekPercent(pct){
   if(!videoEl.duration)return;
   videoEl.currentTime=pct*videoEl.duration;
   progressFill.style.width=(pct*100)+"%";
@@ -2446,7 +2446,7 @@ var toastTimer=null,locked=false,brightness=1;
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.style.display='none'},900)}
 function getBrightness(){var m=(vid.style.filter||'').match(/brightness\(([^)]*)\)/);return m?parseFloat(m[1]):1}
 function setBrightness(v){brightness=v;var f=vid.style.filter||'';if(/brightness\(/.test(f)){f=f.replace(/brightness\([^)]*\)/,'brightness('+v+')')}else{f=(f?f+' ':'')+'brightness('+v+')'}vid.style.filter=f}
-var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
+var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSkipAd:'跳过广告',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
 wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label')||b.textContent.indexOf(t)>-1)return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
 function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')||wrap.classList.contains('show-controls')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
 d.addEventListener('fullscreenchange',syncCenter);d.addEventListener('webkitfullscreenchange',syncCenter);
