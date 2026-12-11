@@ -6298,11 +6298,12 @@ if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEvent
   });
 })();
 </script>
+
 <script>
 /* Mobile dedicated player layout (方案B) — mobile only; desktop behavior unchanged. */
 (function(){
 var w=window,d=document;
-var vid=d.getElementById('video'),wrap=d.getElementById('videoWrap'),ctl=d.getElementById('videoControls');
+var vid=d.getElementById('videoEl')||d.getElementById('video'),wrap=d.getElementById('videoWrap'),ctl=d.getElementById('videoControls');
 if(!vid||!wrap||!ctl)return;
 var mq=w.matchMedia('(max-width:768px)'),coarse=w.matchMedia('(pointer:coarse)');
 function isMobile(){return mq.matches||coarse.matches||('ontouchstart' in w)||navigator.maxTouchPoints>0}
@@ -6316,7 +6317,7 @@ st.textContent=[
 '.mobile-player .ctrl-btn{flex-direction:column;min-width:44px;min-height:48px;padding:2px 3px;font-size:11px}',
 '.mobile-label{display:none;font-size:10px;line-height:1.2}',
 '.mobile-player .mobile-label{display:block}',
-'.mobile-player .progress-bar{height:16px}',
+'.mobile-player .progress-bar,.mobile-player .progress-track{height:16px}',
 '.mobile-player .progress-thumb{width:20px;height:20px;opacity:1;transform:translate(-50%,-50%) scale(1)}',
 '.mobile-center-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:32px;border:2px solid rgba(255,255,255,.7);z-index:30;display:flex;align-items:center;justify-content:center}',
 '.mobile-side-btn{position:absolute;right:10px;z-index:31;min-width:52px;min-height:52px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.45);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}',
@@ -6324,7 +6325,7 @@ st.textContent=[
 '#mobileLockBtn{top:68px}',
 '.mobile-player.mobile-locked .video-controls,.mobile-player.mobile-locked .player-controls{pointer-events:none;opacity:.4}',
 '.mobile-toast{position:absolute;left:50%;top:16%;transform:translate(-50%,0);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;z-index:32;pointer-events:none;display:none}',
-'@media (max-width:768px){.kbd-help,#kbdHelp{display:none}.setting-group:has(.kbd-help),.st-group:has(#kbdHelp),.st-sec:has(#kbdHelp){display:none}}'
+'@media (max-width:768px){.kbd-help,#kbdHelp,.kbd-list{display:none}.setting-group:has(.kbd-help),.st-group:has(#kbdHelp),.st-sec:has(#kbdHelp),.st-section:has(.kbd-list){display:none}}'
 ].join('\n');
 d.head.appendChild(st);
 var centerBtn=d.createElement('button');
@@ -6345,8 +6346,8 @@ function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearT
 function getBrightness(){var m=(vid.style.filter||'').match(/brightness\(([^)]*)\)/);return m?parseFloat(m[1]):1}
 function setBrightness(v){brightness=v;var f=vid.style.filter||'';if(/brightness\(/.test(f)){f=f.replace(/brightness\([^)]*\)/,'brightness('+v+')')}else{f=(f?f+' ':'')+'brightness('+v+')'}vid.style.filter=f}
 var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
-wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label'))return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
-function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
+wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label')||b.textContent.indexOf(t)>-1)return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
+function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')||wrap.classList.contains('show-controls')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
 d.addEventListener('fullscreenchange',syncCenter);d.addEventListener('webkitfullscreenchange',syncCenter);
 vid.addEventListener('play',syncCenter);vid.addEventListener('pause',syncCenter);setInterval(syncCenter,500);
 function showControlsNow(){if(typeof showControls==='function'){showControls()}}
@@ -6356,9 +6357,15 @@ var origShow=window.showControls;
 if(typeof origShow==='function'){
 window.showControls=function(){
 if(!wrap.classList.contains('mobile-player')){return origShow.apply(this,arguments)}
-try{if(typeof updatePlayIcon==='function'){updatePlayIcon()}else{var b=d.getElementById('btnPlayPause');if(b){b.textContent=vid.paused?'▶':'❚❚'}}}catch(e){}
-ctl.classList.add('show');
-try{clearTimeout(_ctrlTimer);_ctrlTimer=setTimeout(function(){try{if(typeof _isDragging!=='undefined'&&_isDragging){return}}catch(e){}if(typeof hideControls==='function'){hideControls()}},4500)}catch(e){setTimeout(function(){if(typeof hideControls==='function'){hideControls()}},4500)}
+try{if(typeof updatePlayIcon==='function'){updatePlayIcon()}else if(typeof updPlayBtn==='function'){updPlayBtn()}else{var b=d.getElementById('btnPlayPause');if(b){b.textContent=vid.paused?'▶':'❚❚'}}}catch(e){}
+var po=d.getElementById('playerOverlay');
+wrap.classList.add('show-controls');if(po){po.classList.add('show-controls')}ctl.classList.add('show');
+try{clearTimeout(controlsTimer)}catch(e){}
+try{clearTimeout(_ctrlTimer)}catch(e){}
+if(vid.paused){syncCenter();return}
+var t=setTimeout(function(){wrap.classList.remove('show-controls');if(po){po.classList.remove('show-controls')}ctl.classList.remove('show');syncCenter()},4500);
+try{controlsTimer=t}catch(e){}
+try{_ctrlTimer=t}catch(e){}
 syncCenter();
 };
 }
@@ -6389,7 +6396,7 @@ var t=e.target;if(t.closest&&t.closest('button:not(#mobileCenterPlayBtn),.video-
 var a=e.touches[0],r=wrap.getBoundingClientRect();
 swipe={x:a.clientX,y:a.clientY,mode:null,startTime:vid.currentTime,startBright:getBrightness(),startVol:vid.volume,rect:r};
 clearTimeout(lpTimer);
-if(!d.getElementById('lpBadge')||!isLandscape()){
+if(!d.getElementById('lpBadge')||!isLandscape()||!(d.fullscreenElement||d.webkitFullscreenElement)){
 lpTimer=setTimeout(function(){lpOn=true;prevRate=vid.playbackRate;vid.playbackRate=2;var b=d.getElementById('lpBadge');if(b){b.textContent='2x 倍速中';b.classList.add('show')}else{showToast('2x 倍速中')}},500);
 }
 },{passive:true});
@@ -6405,10 +6412,10 @@ function endTouch(){clearTimeout(lpTimer);var wasLp=lpOn;if(lpOn){lpOn=false;vid
 wrap.addEventListener('touchend',endTouch);
 wrap.addEventListener('touchcancel',endTouch);
 function fixLongPressText(){var tw=d.createTreeWalker(d.body,4),n;while((n=tw.nextNode())){var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE')){continue}if(n.nodeValue.indexOf('长按')>-1&&n.nodeValue.indexOf('横屏生效')>-1){n.nodeValue=n.nodeValue.replace('（横屏生效）','（横屏/竖屏均可）')}}}
-function applyMobile(){var m=isMobile();wrap.classList.toggle('mobile-player',m);var a=d.querySelectorAll('.kbd-help,#kbdHelp');for(var i=0;i<a.length;i++){var g=a[i].closest('.setting-group,.st-group,.st-sec');if(g){g.style.display=m?'none':''}else{a[i].style.display=m?'none':''}}if(m){fixLongPressText()}syncCenter()}
+function applyMobile(){var m=isMobile();wrap.classList.toggle('mobile-player',m);var a=d.querySelectorAll('.kbd-help,#kbdHelp,.kbd-list');for(var i=0;i<a.length;i++){var g=a[i].closest('.setting-group,.st-group,.st-sec,.st-section');if(g){g.style.display=m?'none':''}else{a[i].style.display=m?'none':''}}if(m){fixLongPressText()}syncCenter()}
 mq.addEventListener('change',applyMobile);coarse.addEventListener('change',applyMobile);
 applyMobile();
 })();
-                                                                                                                                                 </script>
+</script>
 </body>
 </html>
