@@ -5244,7 +5244,7 @@ function wtRenderOnline(){
 function wtHandlePayload(p){
   if(!p||p.v!==1||typeof p.type!=="string"||!p.room||typeof p.ts!=="number")return;
   if(p.room!==(wtRoom?wtRoom.hash:""))return;
-  if(p.ts>Date.now()+300000||Date.now()-p.ts>7*86400000)return;
+  if(p.ts>Date.now()+600000||Date.now()-p.ts>7*86400000)return;
   const myUid=wtIdentity.uid;
   if(p.type==="presence"){
     const key=p.userId||p.senderId;
@@ -5505,7 +5505,7 @@ async function wtDecodeShare(raw){
   const txt=new TextDecoder().decode(bytes);
   const obj=JSON.parse(txt);
   if(!obj||obj.v!==1||(obj.app!=="tvbox-web"&&obj.app!=="tvbox-center")||obj.type!=="watch-together-share")throw new Error("type");
-  if(typeof obj.ts!=="number"||Date.now()-obj.ts>86400000||obj.ts>Date.now()+300000)throw new Error("expired");
+  if(typeof obj.ts!=="number"||Date.now()-obj.ts>86400000||obj.ts>Date.now()+600000)throw new Error("expired");
   if(!obj.sourceKey||!obj.vodId)throw new Error("id");
   if(obj.roomKey!==String(obj.sourceKey)+"::"+String(obj.vodId))throw new Error("room");
   if(obj.roomHash!==wtRoomHash(obj.roomKey))throw new Error("hash");
