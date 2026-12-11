@@ -960,7 +960,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
             <div class="left"><iconify-icon icon="lucide:scan-eye"></iconify-icon><div><div class="t">检测程序</div><div class="s" id="adEngineHint">规则版：按画面色彩占比判断</div></div></div>
-            <div class="limit-options" id="adEngineOptions"></div>
+            <div class="limit-options" id="adEngineOptions"></div><div class="s">模型版：模型仓库已下线，暂不可下载。</div>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:12px" id="adModelWrap">
             <div class="left fold-head" id="adFoldHead" role="button" tabindex="0" aria-expanded="false" aria-controls="adFoldBody"><iconify-icon icon="lucide:brain-circuit"></iconify-icon><div style="flex:1;min-width:0"><div class="t">识别模型</div><div class="s" id="adModelHint">正在读取模型列表…</div></div><iconify-icon class="fold-arrow" icon="lucide:chevron-down"></iconify-icon></div>
@@ -3378,7 +3378,7 @@ function admLoadCfg(){
   if(admCfg.model==="silver-adskip-1-mini-alpha"){
     try{if(!safeGet("tvbox_adm_omega","")){admCfg.model="silver-adskip-1-mini-omega";admCfg.thr=0.80;safeSet("tvbox_adm_omega","1");}}catch(e){}
   }
-  if(admCfg.engine!=="model")admCfg.engine="rule";
+  if(admCfg.engine!=="model")admCfg.engine="rule";if(admCfg.engine==="model"){admCfg.engine="rule";admSaveCfg();if(!window._admModelOfflineToast){window._admModelOfflineToast=true;try{setTimeout(function(){try{toast("模型仓库已下线，暂不可下载，已切回规则版")}catch(e){}},800)}catch(e){}}}
   if(!admCfg.model)admCfg.model="silver-adskip-1-mini-omega";
   var t=Number(admCfg.thr); admCfg.thr=isFinite(t)?Math.max(.5,Math.min(.99,t)):.80;
   try{admState=JSON.parse(safeGet(AD_MODEL_STATE,"{}"))||{};}catch(e){admState={};}
@@ -3475,7 +3475,7 @@ function admRender(){
     [["rule","规则版","按画面色彩与音频能量判断，零下载"],["model","模型版","本地跑 onnx 模型，需下载一次"]].forEach(function(o){
       var b=document.createElement("button"); b.type="button";
       b.className="limit-btn"+(admCfg.engine===o[0]?" active":"");
-      b.textContent=o[1]+" · "+o[2];
+      b.textContent=o[1]+" · "+(o[0]==="model"?"模型仓库已下线，暂不可下载":o[2]);if(o[0]==="model"){b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";b.style.pointerEvents="none";b.title="模型仓库已下线，暂不可下载";}
       b.onclick=function(){admCfg.engine=o[0];admSaveCfg();admRender();admApplyEngine();};
       eng.appendChild(b);
     });
@@ -3490,7 +3490,7 @@ function admRender(){
   if(mh){
     var rec=admRecommend();
     if(!admCfg.variant)admCfg.variant=rec.variant;
-    mh.textContent=admStatusText(rec);var qd=document.getElementById("adModelQuickDlBtn");if(qd)qd.style.display=mh.textContent.indexOf("已就绪")===0?"none":"";
+    mh.textContent=admStatusText(rec);var qd=document.getElementById("adModelQuickDlBtn");if(qd)qd.style.display="none";
   }
   el.innerHTML="";
   var ms=((admIndex&&admIndex.models)||[]).filter(function(m){return m.frontend!==false;});
@@ -3522,7 +3522,7 @@ function admRender(){
     if(typeof m.threshold==="number")html+='<div class="ads">建议阈值 '+Math.round(m.threshold*100)+'%</div>';
     var ready=st.ready===1&&st.variant===admCfg.variant;
     html+='<div class="asr-state"><div class="asr-bar"><i style="width:'+(ready?100:(st.pct||0))+'%"></i></div><div class="asr-pct">'+(ready?"已就绪":(st.pct?st.pct+"%":admFmtSize((cur&&cur.size)||0)))+'</div></div>';
-    html+='<div class="asr-actions"><button class="asr-btn primary" data-act="adm-dl">'+(ready?"重新下载":"下载并启用")+'</button></div>';
+    html+='<div class="asr-actions"></div>';
     if(m.limits&&m.limits.length)html+='<div class="ads">'+m.limits[0]+'</div>';
     card.innerHTML=html;
     card.addEventListener("click",function(ev){
