@@ -1128,7 +1128,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
       </div>
 <div class="st-section">
         <div class="st-label">关于</div>
-        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v2.8.13 · 正式版</div></div></div></div></div>
+        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v2.8.13 · 正式版</div></div></div><div class="st-item" style="border-bottom:none"><div class="left"><div><div class="s" id="verMark" style="font-size:12px">版本 v20261212-1</div></div></div></div></div>
       </div>
       <div style="height:40px"></div>
     </div></div></div>
@@ -6302,7 +6302,7 @@ if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEvent
 <script>
 /* Mobile dedicated player layout (方案B) — mobile only; desktop behavior unchanged. */
 (function(){
-var w=window,d=document;
+try{var w=window,d=document;
 var vid=d.getElementById('videoEl')||d.getElementById('video'),wrap=d.getElementById('videoWrap'),ctl=d.getElementById('videoControls');
 if(!vid||!wrap||!ctl)return;
 var mq=w.matchMedia('(max-width:768px)'),coarse=w.matchMedia('(pointer:coarse)');
@@ -6414,7 +6414,7 @@ wrap.addEventListener('touchcancel',endTouch);
 function fixLongPressText(){var tw=d.createTreeWalker(d.body,4),n;while((n=tw.nextNode())){var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE')){continue}if(n.nodeValue.indexOf('长按')>-1&&n.nodeValue.indexOf('横屏生效')>-1){n.nodeValue=n.nodeValue.replace('（横屏生效）','（横屏/竖屏均可）')}}}
 function applyMobile(){var m=isMobile();wrap.classList.toggle('mobile-player',m);var a=d.querySelectorAll('.kbd-help,#kbdHelp,.kbd-list');for(var i=0;i<a.length;i++){var g=a[i].closest('.setting-group,.st-group,.st-sec,.st-section');if(g){g.style.display=m?'none':''}else{a[i].style.display=m?'none':''}}if(m){fixLongPressText()}syncCenter()}
 mq.addEventListener('change',applyMobile);coarse.addEventListener('change',applyMobile);
-applyMobile();
+applyMobile();var _vm=document.getElementById('verMark');if(_vm){_vm.textContent='版本 v20261212-1 · 手机模式已启用'} }catch(_e){var _vm2=document.getElementById('verMark');if(_vm2){_vm2.textContent='版本 v20261212-1 · 手机代码出错：'+(_e&&_e.message?_e.message:String(_e))}}
 })();
 </script>
 </body>
