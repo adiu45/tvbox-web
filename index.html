@@ -1047,7 +1047,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:12px" id="adModelWrap">
             <div class="left fold-head" id="adFoldHead" role="button" tabindex="0" aria-expanded="false" aria-controls="adFoldBody"><iconify-icon icon="lucide:brain-circuit"></iconify-icon><div style="flex:1;min-width:0"><div class="t">识别模型</div><div class="s" id="adModelHint">正在读取模型列表…</div></div><iconify-icon class="fold-arrow" icon="lucide:chevron-down"></iconify-icon></div>
-            <div class="fold-body" id="adFoldBody" hidden><div class="asr-list" id="adModelList"></div></div>
+            <div class="fold-body" id="adFoldBody" hidden><div class="asr-list" id="adModelList"></div></div><button class="st-btn" id="adModelQuickDlBtn" style="display:none;margin-top:8px" onclick="admDownloadRecommended()">下载推荐模型</button>
           </div>
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:4px">
             <div class="slider-row"><div class="slider-head"><div class="t">判定阈值</div><div class="v" id="admThrV">85%</div></div>
@@ -1215,7 +1215,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
               <div class="speed-item" data-speed="5">5x</div>
             </div>
           </button>
-          <button class="ctrl-btn" id="btnCast" title="投屏"><iconify-icon icon="lucide:cast"></iconify-icon></button>
+          <button class="ctrl-btn" id="btnSkipAd" title="跳过广告" onclick="manualAdSkip()">跳过广告</button><button class="ctrl-btn" id="btnCast" title="投屏"><iconify-icon icon="lucide:cast"></iconify-icon></button>
           <div class="ext-wrap">
             <button class="ctrl-btn" id="btnExtPlayer" title="用外部播放器打开" aria-haspopup="menu">
               <iconify-icon icon="lucide:external-link"></iconify-icon>
@@ -3132,7 +3132,7 @@ const AD_BETA={
   audioRef:[1.35629,1.35629,1.37592,1.37592,0.94406,0.94406,0.89338,0.89338,0.88605,1.10420,1.28443,1.31082,1.07120,1.00868,0.94033,0.46180,0.38233,0.24627,0.06926,0.16969,-0.03769,-0.15653,-0.22108,-0.49261,-0.39619,-0.64213,-0.79143,-0.93498,-0.89506,-0.93163,-1.05381,-0.97525,-1.11524,-0.95748,-1.30602,-1.33459,-1.40212,-1.48051,-1.41964,-1.53038],
   roi:{x:.22917,y:.61111,w:.57292,h:.21296},
   sampleMs:300,warmupMs:1200,enterScore:.85,enterHits:2,
-  btnGate:.90,audioGate:.85,jumpSec:15,maxJumps:4,cooldownMs:3000
+  btnGate:.90,audioGate:.85,jumpSec:30,maxJumps:6,cooldownMs:3000
 };
 /* Worker 内只做逐像素视觉判定，主线程负责音频与状态机 */
 const AD_WORKER_SRC=[
@@ -3309,17 +3309,17 @@ function adSkipNow(){
   adS.lastSkip=now;adS.lastFrom=from;adS.jumps++;adS.hits=0;adS.cool=now+AD_BETA.cooldownMs;
   try{videoEl.currentTime=target;}catch(e){}
   adShowUndo(from,to);
-  if(adS.jumps>=AD_BETA.maxJumps){adS.cool=now+600000;toast("连续跳过多次，已暂停 10 分钟");}
+  if(adS.jumps>=AD_BETA.maxJumps){adS.cool=now+300000;toast("连续跳过多次，已暂停 5 分钟");}
 }
 function adShowUndo(from,to){
   var el=document.getElementById("adUndo"),txt=document.getElementById("adUndoText");
   if(!el)return;
-  if(txt)txt.textContent="已跳过广告 "+adFmt(from)+" → "+adFmt(to);
+  if(txt)txt.textContent="检测到广告，已跳过广告 "+adFmt(from)+" → "+adFmt(to);
   el.classList.add("show");clearTimeout(adUndoTimer);
   adUndoTimer=setTimeout(function(){el.classList.remove("show")},4000);
 }
 
-/* ---------- 生命周期 ---------- */
+function manualAdSkip(){var v=videoEl;if(!v)return;var d=v.duration||0;var t=Math.min(d>0?d-1:1e9,v.currentTime+30);if(t<=v.currentTime)return;v.currentTime=t;toast("已跳过 30 秒");}/* ---------- 生命周期 ---------- */
 function adSkipStart(){
   if(adS.on)return;
   adS.on=true;adS.warm=performance.now()+AD_BETA.warmupMs;adS.hits=0;adS.jumps=0;adS.start=0;adS.lastFrom=0;
@@ -3452,14 +3452,14 @@ async function admFetchIndexImpl(){
 /* ---- 渲染 ---- */
 function admStatusText(rec){
   var m=admModelEntry(admCfg.model);
-  if(!m)return "智能推荐："+AD_VARIANT_LABEL[rec.variant]+"　"+rec.why;
+  if(!m)return "模型未下载，点下面下载后才能用模型版";
   var st=admState[m.id]||{};
   if(st.pct&&st.pct<100)return "下载中 "+st.pct+"%";
   if(st.ready===1&&st.variant===admCfg.variant){
     var f=(m.files||[]).filter(function(x){return x.variant===admCfg.variant;})[0];
     return "已就绪 · "+AD_VARIANT_LABEL[admCfg.variant]+" "+(f?admFmtSize(f.size):"")+"　展开可切换档位";
   }
-  return "智能推荐："+AD_VARIANT_LABEL[rec.variant]+"　"+rec.why;
+  return "模型未下载，点下面下载后才能用模型版";
 }
 function admFmtSize(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.round(n/1024)+" KB";}
 function admModelEntry(id){
@@ -3490,7 +3490,7 @@ function admRender(){
   if(mh){
     var rec=admRecommend();
     if(!admCfg.variant)admCfg.variant=rec.variant;
-    mh.textContent=admStatusText(rec);
+    mh.textContent=admStatusText(rec);var qd=document.getElementById("adModelQuickDlBtn");if(qd)qd.style.display=mh.textContent.indexOf("已就绪")===0?"none":"";
   }
   el.innerHTML="";
   var ms=((admIndex&&admIndex.models)||[]).filter(function(m){return m.frontend!==false;});
@@ -3821,7 +3821,7 @@ async function admInit(){
   }
 }
 window.admPredict=admPredict; window.admTick=admTick; window.admInit=admInit; window.admApplyEngine=admApplyEngine;
-window.admTimeoutFetch=admTimeoutFetch; window.admDownload=admDownload; window.admFetchIndex=admFetchIndex; window.admModelEntry=admModelEntry; window.admLoadSession=admLoadSession; window.admRender=admRender;
+window.admTimeoutFetch=admTimeoutFetch; function admDownloadRecommended(){var m=admModelEntry(admCfg.model);if(!m){var ms=((admIndex&&admIndex.models)||[]).filter(function(x){return x.frontend!==false});m=ms[0];if(m){admCfg.model=m.id;admSaveCfg();}}if(!m){toast("模型列表未加载，请稍后再试");return;}var rec=admRecommend();var v=(rec&&rec.variant)||admCfg.variant||"fp32";admCfg.variant=v;admSaveCfg();admDownload(m.id,v);}window.admDownloadRecommended=admDownloadRecommended;window.admDownload=admDownload; window.admFetchIndex=admFetchIndex; window.admModelEntry=admModelEntry; window.admLoadSession=admLoadSession; window.admRender=admRender;
 window.admDownloadModel=admDownload; window.admGetState=function(){return admState;};
 window.admGetCfg=function(){return admCfg;}; window.admSetCfg=function(k,v){admCfg[k]=v;admSaveCfg();};
 
@@ -5244,7 +5244,7 @@ function wtRenderOnline(){
 function wtHandlePayload(p){
   if(!p||p.v!==1||typeof p.type!=="string"||!p.room||typeof p.ts!=="number")return;
   if(p.room!==(wtRoom?wtRoom.hash:""))return;
-  if(p.ts>Date.now()+600000||Date.now()-p.ts>7*86400000)return;
+  if(p.ts>Date.now()+300000||Date.now()-p.ts>7*86400000)return;
   const myUid=wtIdentity.uid;
   if(p.type==="presence"){
     const key=p.userId||p.senderId;
@@ -5505,7 +5505,7 @@ async function wtDecodeShare(raw){
   const txt=new TextDecoder().decode(bytes);
   const obj=JSON.parse(txt);
   if(!obj||obj.v!==1||(obj.app!=="tvbox-web"&&obj.app!=="tvbox-center")||obj.type!=="watch-together-share")throw new Error("type");
-  if(typeof obj.ts!=="number"||Date.now()-obj.ts>86400000||obj.ts>Date.now()+600000)throw new Error("expired");
+  if(typeof obj.ts!=="number"||Date.now()-obj.ts>86400000||obj.ts>Date.now()+300000)throw new Error("expired");
   if(!obj.sourceKey||!obj.vodId)throw new Error("id");
   if(obj.roomKey!==String(obj.sourceKey)+"::"+String(obj.vodId))throw new Error("room");
   if(obj.roomHash!==wtRoomHash(obj.roomKey))throw new Error("hash");
@@ -6345,7 +6345,7 @@ var toastTimer=null,locked=false,brightness=1;
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.style.display='none'},900)}
 function getBrightness(){var m=(vid.style.filter||'').match(/brightness\(([^)]*)\)/);return m?parseFloat(m[1]):1}
 function setBrightness(v){brightness=v;var f=vid.style.filter||'';if(/brightness\(/.test(f)){f=f.replace(/brightness\([^)]*\)/,'brightness('+v+')')}else{f=(f?f+' ':'')+'brightness('+v+')'}vid.style.filter=f}
-var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
+var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSkipAd:'跳过广告',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
 wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label')||b.textContent.indexOf(t)>-1)return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
 function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')||wrap.classList.contains('show-controls')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
 d.addEventListener('fullscreenchange',syncCenter);d.addEventListener('webkitfullscreenchange',syncCenter);
