@@ -766,6 +766,33 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="t1">没有匹配的设置项</div>
         <div class="t2">换个关键词试试</div>
       </div>
+  <div class="st-section">
+        <div class="st-label">数据源 <span id="srcCount" style="color:var(--p)"></span></div>
+        <div class="st-card">
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="left"><iconify-icon icon="lucide:activity"></iconify-icon><div><div class="t">可用性检测</div><div class="s">逐源实测取数：先试直连，不通再用内置代理，两条都不通的自动停用</div></div></div>
+            <div class="limit-options">
+              <button class="limit-btn" id="srcProbe">检测全部源</button>
+              <button class="limit-btn" id="srcProbeReset">重置状态</button>
+            </div>
+            <div class="s" style="font-size:11px;line-height:1.6">检测关键词「庆余年」。探测会覆盖所有源（含已停用的），结果记在本机。</div>
+          </div>
+        </div>
+        <div class="st-card" id="sourceList"></div>
+      </div>
+      <div class="st-section">
+        <div class="st-label">自定义源</div>
+        <div class="st-card">
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="left"><iconify-icon icon="lucide:plus-circle"></iconify-icon><div><div class="t">添加自定义源</div><div class="s">支持 CMS 采集接口（形如 …/api.php/provide/vod/），可单个添加，也可导入 TVBox 配置批量添加。自定义源只保存在本机浏览器</div></div></div>
+            <div class="limit-options">
+              <button class="limit-btn" id="custAddBtn">添加源</button>
+              <button class="limit-btn" id="custImportBtn">批量导入</button>
+            </div>
+          </div>
+          <div id="customSrcList"></div>
+        </div>
+      </div>
       <div class="st-section">
         <div class="st-label">个人资料</div>
         <div class="st-card">
@@ -1051,34 +1078,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
         </div>
       </div>
-      <div class="st-section">
-        <div class="st-label">数据源 <span id="srcCount" style="color:var(--p)"></span></div>
-        <div class="st-card">
-          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
-            <div class="left"><iconify-icon icon="lucide:activity"></iconify-icon><div><div class="t">可用性检测</div><div class="s">逐源实测取数：先试直连，不通再用内置代理，两条都不通的自动停用</div></div></div>
-            <div class="limit-options">
-              <button class="limit-btn" id="srcProbe">检测全部源</button>
-              <button class="limit-btn" id="srcProbeReset">重置状态</button>
-            </div>
-            <div class="s" style="font-size:11px;line-height:1.6">检测关键词「庆余年」。探测会覆盖所有源（含已停用的），结果记在本机。</div>
-          </div>
-        </div>
-        <div class="st-card" id="sourceList"></div>
-      </div>
-      <div class="st-section">
-        <div class="st-label">自定义源</div>
-        <div class="st-card">
-          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
-            <div class="left"><iconify-icon icon="lucide:plus-circle"></iconify-icon><div><div class="t">添加自定义源</div><div class="s">支持 CMS 采集接口（形如 …/api.php/provide/vod/），可单个添加，也可导入 TVBox 配置批量添加。自定义源只保存在本机浏览器</div></div></div>
-            <div class="limit-options">
-              <button class="limit-btn" id="custAddBtn">添加源</button>
-              <button class="limit-btn" id="custImportBtn">批量导入</button>
-            </div>
-          </div>
-          <div id="customSrcList"></div>
-        </div>
-      </div>
-      <div class="st-section">
+  <div class="st-section">
         <div class="st-label">跨域代理</div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
