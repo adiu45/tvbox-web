@@ -3921,7 +3921,7 @@ function seekTo(clientX,clientY){
   try{videoEl.currentTime=pct*videoEl.duration;}catch(e){}
   seekLockUntil=Date.now()+800;
 }
-progressWrap.addEventListener("mousedown",(e)=>{e.stopImmediatePropagation();e.preventDefault();seekDragging=true;seekTo(e.clientX,e.clientY);});
+progressWrap.addEventListener("mousedown",(e)=>{e.stopPropagation();e.preventDefault();seekDragging=true;seekTo(e.clientX,e.clientY);});
 document.addEventListener("mousemove",(e)=>{if(seekDragging){e.preventDefault();seekTo(e.clientX,e.clientY);}});
 document.addEventListener("mouseup",()=>{seekDragging=false;});
 progressWrap.addEventListener("touchstart",(e)=>{e.stopPropagation();seekDragging=true;seekTo(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
