@@ -2398,11 +2398,12 @@ if(window.matchMedia){
 })();
 
 </script>
+
 <script>
 /* Mobile dedicated player layout (方案B) — mobile only; desktop behavior unchanged. */
 (function(){
 var w=window,d=document;
-var vid=d.getElementById('video'),wrap=d.getElementById('videoWrap'),ctl=d.getElementById('videoControls');
+var vid=d.getElementById('videoEl')||d.getElementById('video'),wrap=d.getElementById('videoWrap'),ctl=d.getElementById('videoControls');
 if(!vid||!wrap||!ctl)return;
 var mq=w.matchMedia('(max-width:768px)'),coarse=w.matchMedia('(pointer:coarse)');
 function isMobile(){return mq.matches||coarse.matches||('ontouchstart' in w)||navigator.maxTouchPoints>0}
@@ -2416,7 +2417,7 @@ st.textContent=[
 '.mobile-player .ctrl-btn{flex-direction:column;min-width:44px;min-height:48px;padding:2px 3px;font-size:11px}',
 '.mobile-label{display:none;font-size:10px;line-height:1.2}',
 '.mobile-player .mobile-label{display:block}',
-'.mobile-player .progress-bar{height:16px}',
+'.mobile-player .progress-bar,.mobile-player .progress-track{height:16px}',
 '.mobile-player .progress-thumb{width:20px;height:20px;opacity:1;transform:translate(-50%,-50%) scale(1)}',
 '.mobile-center-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:32px;border:2px solid rgba(255,255,255,.7);z-index:30;display:flex;align-items:center;justify-content:center}',
 '.mobile-side-btn{position:absolute;right:10px;z-index:31;min-width:52px;min-height:52px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.45);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}',
@@ -2446,7 +2447,7 @@ function getBrightness(){var m=(vid.style.filter||'').match(/brightness\(([^)]*)
 function setBrightness(v){brightness=v;var f=vid.style.filter||'';if(/brightness\(/.test(f)){f=f.replace(/brightness\([^)]*\)/,'brightness('+v+')')}else{f=(f?f+' ':'')+'brightness('+v+')'}vid.style.filter=f}
 var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
 wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label'))return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
-function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
+function syncCenter(){var m=wrap.classList.contains('mobile-player');centerBtn.style.display=(m&&!locked&&(vid.paused||ctl.classList.contains('show')||wrap.classList.contains('show-controls')))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
 d.addEventListener('fullscreenchange',syncCenter);d.addEventListener('webkitfullscreenchange',syncCenter);
 vid.addEventListener('play',syncCenter);vid.addEventListener('pause',syncCenter);setInterval(syncCenter,500);
 function showControlsNow(){if(typeof showControls==='function'){showControls()}}
@@ -2457,8 +2458,14 @@ if(typeof origShow==='function'){
 window.showControls=function(){
 if(!wrap.classList.contains('mobile-player')){return origShow.apply(this,arguments)}
 try{if(typeof updatePlayIcon==='function'){updatePlayIcon()}else{var b=d.getElementById('btnPlayPause');if(b){b.textContent=vid.paused?'▶':'❚❚'}}}catch(e){}
-ctl.classList.add('show');
-try{clearTimeout(_ctrlTimer);_ctrlTimer=setTimeout(function(){try{if(typeof _isDragging!=='undefined'&&_isDragging){return}}catch(e){}if(typeof hideControls==='function'){hideControls()}},4500)}catch(e){setTimeout(function(){if(typeof hideControls==='function'){hideControls()}},4500)}
+var po=d.getElementById('playerOverlay');
+wrap.classList.add('show-controls');if(po){po.classList.add('show-controls')}ctl.classList.add('show');
+try{clearTimeout(controlsTimer)}catch(e){}
+try{clearTimeout(_ctrlTimer)}catch(e){}
+if(vid.paused){syncCenter();return}
+var t=setTimeout(function(){wrap.classList.remove('show-controls');if(po){po.classList.remove('show-controls')}ctl.classList.remove('show');syncCenter()},4500);
+try{controlsTimer=t}catch(e){}
+try{_ctrlTimer=t}catch(e){}
 syncCenter();
 };
 }
@@ -2489,7 +2496,7 @@ var t=e.target;if(t.closest&&t.closest('button:not(#mobileCenterPlayBtn),.video-
 var a=e.touches[0],r=wrap.getBoundingClientRect();
 swipe={x:a.clientX,y:a.clientY,mode:null,startTime:vid.currentTime,startBright:getBrightness(),startVol:vid.volume,rect:r};
 clearTimeout(lpTimer);
-if(!d.getElementById('lpBadge')||!isLandscape()){
+if(!d.getElementById('lpBadge')||!isLandscape()||!(d.fullscreenElement||d.webkitFullscreenElement)){
 lpTimer=setTimeout(function(){lpOn=true;prevRate=vid.playbackRate;vid.playbackRate=2;var b=d.getElementById('lpBadge');if(b){b.textContent='2x 倍速中';b.classList.add('show')}else{showToast('2x 倍速中')}},500);
 }
 },{passive:true});
