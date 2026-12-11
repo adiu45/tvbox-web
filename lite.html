@@ -162,7 +162,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .empty .t1{font-size:15px;font-weight:500;margin-bottom:4px}
 .empty .t2{font-size:13px}
 
-.st-section{margin-bottom:20px}
+.st-section{margin-bottom:20px}.set-mod{margin-bottom:20px}.set-mod-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 18px;background:var(--sf-v);border:none;border-radius:16px;font:inherit;font-size:15px;font-weight:600;color:var(--on-sf);cursor:pointer;text-align:left}.set-mod-head:hover{background:var(--sf)}.set-mod-chev{transition:transform .2s;font-size:16px}.set-mod.closed .set-mod-chev{transform:rotate(-90deg)}.set-mod.closed .set-mod-body{display:none}.set-mod-body{padding-top:12px}margin-bottom:20px}
 .st-label{font-size:12px;font-weight:600;color:var(--on-sf-v);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-left:4px}
 .st-card{background:var(--sf-v);border-radius:16px;overflow:hidden}
 .st-item{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ol-v)}
@@ -525,7 +525,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
       </div>
     </div>
     <div class="page" id="pageSettings">
-      <div class="st-section">
+      <div class="set-mod" data-mod="source"><button type="button" class="set-mod-head" aria-expanded="true"><span class="set-mod-title">片源</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">数据源 <span id="srcCount" style="color:var(--p)"></span></div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
@@ -551,11 +551,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           <div id="customSrcList"></div>
         </div>
       </div>
-      <div class="st-section">
-        <div class="st-label">我的收藏</div>
-        <div class="st-card" id="favListCard"><div class="st-item" id="favEmptyItem"><div class="left"><iconify-icon icon="lucide:heart"></iconify-icon><div class="t">暂无收藏</div></div></div></div>
-      </div>
-      <div class="st-section">
+      </div></div><div class="set-mod" data-mod="home"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">外观与首页</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">外观</div>
         <div class="st-card">
           <div class="st-item" style="border-bottom:none">
@@ -568,7 +564,11 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
         </div>
       </div>
-      <div class="st-section">
+      </div></div><div class="set-mod" data-mod="account"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">账号与数据</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
+        <div class="st-label">我的收藏</div>
+        <div class="st-card" id="favListCard"><div class="st-item" id="favEmptyItem"><div class="left"><iconify-icon icon="lucide:heart"></iconify-icon><div class="t">暂无收藏</div></div></div></div>
+      </div>
+      </div></div><div class="set-mod" data-mod="system"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">网络与系统</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">网络</div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:9px">
@@ -621,7 +621,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web · 轻量版</div><div class="s">v2.5.0 · 四源版 · 支持字幕</div></div></div></div></div>
       </div>
       <div style="height:40px"></div>
-    </div>
+    </div></div></div>
   </div>
   <div class="bottom-nav">
     <div class="nav-item active" data-page="home"><iconify-icon icon="lucide:home"></iconify-icon><span>首页</span></div>
@@ -2518,5 +2518,5 @@ mq.addEventListener('change',applyMobile);coarse.addEventListener('change',apply
 applyMobile();
 })();
 </script>
-</body>
+<script>var SET_MOD_DEFAULT={source:true,play:true,home:false,account:false,system:false};function applySetModState(m){var k=m.getAttribute('data-mod');var saved=null;try{saved=localStorage.getItem('tvbox_setmod_'+k);}catch(e){}var open=saved?saved==='open':!!SET_MOD_DEFAULT[k];m.classList.toggle('closed',!open);var h=m.querySelector('.set-mod-head');if(h)h.setAttribute('aria-expanded',open?'true':'false');}function initSetModules(){document.querySelectorAll('.set-mod').forEach(function(m){applySetModState(m);var h=m.querySelector('.set-mod-head');if(h)h.addEventListener('click',function(){var open=!m.classList.toggle('closed');h.setAttribute('aria-expanded',open?'true':'false');try{localStorage.setItem('tvbox_setmod_'+m.getAttribute('data-mod'),open?'open':'closed');}catch(e){}});});}if(document.readyState!=='loading'){initSetModules();}else{document.addEventListener('DOMContentLoaded',function(){initSetModules();});}</script></body>
 </html>
