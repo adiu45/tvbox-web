@@ -177,7 +177,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
 .empty > iconify-icon{font-size:56px;margin:0 auto 12px;opacity:.5;display:block}
 .empty .t1{font-size:15px;font-weight:500;margin-bottom:4px}
 .empty .t2{font-size:13px}
-.st-section{margin-bottom:20px}
+.st-section{margin-bottom:20px}.set-mod{margin-bottom:20px}.set-mod-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 18px;background:var(--sf-v);border:none;border-radius:16px;font:inherit;font-size:15px;font-weight:600;color:var(--on-sf);cursor:pointer;text-align:left}.set-mod-head:hover{background:var(--sf)}.set-mod-chev{transition:transform .2s;font-size:16px}.set-mod.closed .set-mod-chev{transform:rotate(-90deg)}.set-mod.closed .set-mod-body{display:none}.set-mod-body{padding-top:12px}margin-bottom:20px}
 .st-label{font-size:12px;font-weight:600;color:var(--on-sf-v);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-left:4px}
 .st-card{background:var(--sf-v);border-radius:16px;overflow:hidden}
 .st-item{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ol-v)}
@@ -766,7 +766,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="t1">没有匹配的设置项</div>
         <div class="t2">换个关键词试试</div>
       </div>
-      <div class="st-section">
+      <div class="set-mod" data-mod="source"><button type="button" class="set-mod-head" aria-expanded="true"><span class="set-mod-title">片源</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">数据源 <span id="srcCount" style="color:var(--p)"></span></div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
@@ -793,77 +793,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           <div id="customSrcList"></div>
         </div>
       </div>
-      <div class="st-section">
-        <div class="st-label">个人资料</div>
-        <div class="st-card">
-          <div class="st-item">
-            <div class="left" style="gap:14px"><img class="wt-avatar-lg" id="wtAvatarImg" alt=""><div><div class="t">头像</div><div class="s">默认生成像素头像，可上传覆盖</div></div></div>
-            <div class="wt-profile-actions"><button class="limit-btn" id="wtAvatarPick">更换</button><button class="limit-btn" id="wtAvatarReset">默认</button></div>
-          </div>
-          <div class="st-item">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:user" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">名字</div><div class="s">1–16 个字符</div></div></div>
-            <input class="wt-nick-input" id="wtNickInput" type="text" maxlength="16" placeholder="匿名用户" autocomplete="off">
-          </div>
-          <input type="file" id="wtAvatarFile" accept="image/*" style="display:none">
-        </div>
-      </div>
-      <div class="st-section">
-        <div class="st-label">一起看</div>
-        <div class="st-card">
-          <div class="st-item">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:users-round" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">一起看功能</div><div class="s">与同一影视的观众实时聊天</div></div></div>
-            <div class="sw" id="swWtEnabled"><div class="sw-track"></div><div class="sw-thumb"></div></div>
-          </div>
-          <div class="st-item">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:radio" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">后台一起看监控</div><div class="s">关闭侧栏后继续接收当前影视消息</div></div></div>
-            <div class="sw" id="swWtBackground"><div class="sw-track"></div><div class="sw-thumb"></div></div>
-          </div>
-          <div class="st-item">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:bell-dot" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">一起看红点提示</div><div class="s">显示未读消息数量</div></div></div>
-            <div class="sw" id="swWtBadge"><div class="sw-track"></div><div class="sw-thumb"></div></div>
-          </div>
-          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:server" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">聊天服务器</div><div class="s">公共 MQTT 节点；当前节点连不上会自动换下一个</div></div></div>
-            <div class="limit-options" id="wtBrokerOptions"></div>
-            <div class="s" style="font-size:11px;line-height:1.6" id="wtBrokerNow"></div>
-          </div>
-          <div class="st-item" style="border-bottom:none">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:clipboard-paste" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">从剪贴板打开一起看</div><div class="s">读取已复制的分享内容并加入</div></div></div>
-            <button class="limit-btn" id="wtClipboardJoin">打开</button>
-          </div>
-        </div>
-      </div>
-      <div class="st-section">
-        <div class="st-label">数据备份</div>
-        <div class="st-card">
-          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
-            <div class="left" style="gap:14px"><iconify-icon icon="lucide:shield-check" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">加密备份</div><div class="s">GZIP 压缩 + AES-GCM 加密，密钥不会保存或上传</div></div></div>
-            <div class="limit-options"><button class="limit-btn" id="btnBackupExport">一键导出所有数据</button><button class="limit-btn" id="btnBackupImport">导入备份数据</button></div>
-            <div class="s" style="font-size:12px;color:var(--on-sf-v)">备份包含收藏、设置、历史、头像、昵称、一起看开关、聊天记录，请妥善保管密钥和文件。</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="st-section">
-        <div class="st-label">历史记录</div>
-        <div class="st-card">
-          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
-            <div class="left" style="gap:14px">
-              <iconify-icon icon="lucide:history" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon>
-              <div><div class="t">保留条数</div><div class="s" id="histLimitHint">当前保留 50 条</div></div>
-            </div>
-            <div class="limit-options" id="histLimitOptions">
-              <button class="limit-btn" data-limit="20">20</button>
-              <button class="limit-btn active" data-limit="50">50</button>
-              <button class="limit-btn" data-limit="100">100</button>
-              <button class="limit-btn" data-limit="200">200</button>
-              <button class="limit-btn" data-limit="500">500</button>
-              <button class="limit-btn" data-limit="0">不限</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="st-section">
+      </div></div><div class="set-mod" data-mod="play"><button type="button" class="set-mod-head" aria-expanded="true"><span class="set-mod-title">播放</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">播放器默认设置</div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
@@ -959,19 +889,6 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
         </div>
       </div>
-      <div class="st-section">
-        <div class="st-label">外观</div>
-        <div class="st-card">
-          <div class="st-item" style="border-bottom:none">
-            <div class="theme-options" id="themeOptions">
-              <div class="theme-option" data-theme="purple"><div class="theme-dot" style="background:#6750A4"></div><span>紫</span></div>
-              <div class="theme-option" data-theme="yellow"><div class="theme-dot" style="background:#F9A825"></div><span>黄</span></div>
-              <div class="theme-option" data-theme="green"><div class="theme-dot" style="background:#2E7D32"></div><span>绿</span></div>
-              <div class="theme-option" data-theme="blue"><div class="theme-dot" style="background:#1565C0"></div><span>蓝</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
       <div class="st-section" id="subStyleSection">
         <div class="st-label">字幕样式</div>
         <div class="st-card">
@@ -1056,6 +973,19 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
         </div>
       </div>
+      </div></div><div class="set-mod" data-mod="home"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">外观与首页</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
+        <div class="st-label">外观</div>
+        <div class="st-card">
+          <div class="st-item" style="border-bottom:none">
+            <div class="theme-options" id="themeOptions">
+              <div class="theme-option" data-theme="purple"><div class="theme-dot" style="background:#6750A4"></div><span>紫</span></div>
+              <div class="theme-option" data-theme="yellow"><div class="theme-dot" style="background:#F9A825"></div><span>黄</span></div>
+              <div class="theme-option" data-theme="green"><div class="theme-dot" style="background:#2E7D32"></div><span>绿</span></div>
+              <div class="theme-option" data-theme="blue"><div class="theme-dot" style="background:#1565C0"></div><span>蓝</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="st-section" id="preloadSection">
         <div class="st-label">首页</div>
         <div class="st-card">
@@ -1078,7 +1008,77 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
           </div>
         </div>
       </div>
+      </div></div><div class="set-mod" data-mod="account"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">账号与数据</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
+        <div class="st-label">个人资料</div>
+        <div class="st-card">
+          <div class="st-item">
+            <div class="left" style="gap:14px"><img class="wt-avatar-lg" id="wtAvatarImg" alt=""><div><div class="t">头像</div><div class="s">默认生成像素头像，可上传覆盖</div></div></div>
+            <div class="wt-profile-actions"><button class="limit-btn" id="wtAvatarPick">更换</button><button class="limit-btn" id="wtAvatarReset">默认</button></div>
+          </div>
+          <div class="st-item">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:user" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">名字</div><div class="s">1–16 个字符</div></div></div>
+            <input class="wt-nick-input" id="wtNickInput" type="text" maxlength="16" placeholder="匿名用户" autocomplete="off">
+          </div>
+          <input type="file" id="wtAvatarFile" accept="image/*" style="display:none">
+        </div>
+      </div>
       <div class="st-section">
+        <div class="st-label">一起看</div>
+        <div class="st-card">
+          <div class="st-item">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:users-round" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">一起看功能</div><div class="s">与同一影视的观众实时聊天</div></div></div>
+            <div class="sw" id="swWtEnabled"><div class="sw-track"></div><div class="sw-thumb"></div></div>
+          </div>
+          <div class="st-item">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:radio" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">后台一起看监控</div><div class="s">关闭侧栏后继续接收当前影视消息</div></div></div>
+            <div class="sw" id="swWtBackground"><div class="sw-track"></div><div class="sw-thumb"></div></div>
+          </div>
+          <div class="st-item">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:bell-dot" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">一起看红点提示</div><div class="s">显示未读消息数量</div></div></div>
+            <div class="sw" id="swWtBadge"><div class="sw-track"></div><div class="sw-thumb"></div></div>
+          </div>
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:server" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">聊天服务器</div><div class="s">公共 MQTT 节点；当前节点连不上会自动换下一个</div></div></div>
+            <div class="limit-options" id="wtBrokerOptions"></div>
+            <div class="s" style="font-size:11px;line-height:1.6" id="wtBrokerNow"></div>
+          </div>
+          <div class="st-item" style="border-bottom:none">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:clipboard-paste" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">从剪贴板打开一起看</div><div class="s">读取已复制的分享内容并加入</div></div></div>
+            <button class="limit-btn" id="wtClipboardJoin">打开</button>
+          </div>
+        </div>
+      </div>
+      <div class="st-section">
+        <div class="st-label">数据备份</div>
+        <div class="st-card">
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="left" style="gap:14px"><iconify-icon icon="lucide:shield-check" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon><div><div class="t">加密备份</div><div class="s">GZIP 压缩 + AES-GCM 加密，密钥不会保存或上传</div></div></div>
+            <div class="limit-options"><button class="limit-btn" id="btnBackupExport">一键导出所有数据</button><button class="limit-btn" id="btnBackupImport">导入备份数据</button></div>
+            <div class="s" style="font-size:12px;color:var(--on-sf-v)">备份包含收藏、设置、历史、头像、昵称、一起看开关、聊天记录，请妥善保管密钥和文件。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-section">
+        <div class="st-label">历史记录</div>
+        <div class="st-card">
+          <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
+            <div class="left" style="gap:14px">
+              <iconify-icon icon="lucide:history" style="font-size:22px;color:var(--on-sf-v)"></iconify-icon>
+              <div><div class="t">保留条数</div><div class="s" id="histLimitHint">当前保留 50 条</div></div>
+            </div>
+            <div class="limit-options" id="histLimitOptions">
+              <button class="limit-btn" data-limit="20">20</button>
+              <button class="limit-btn active" data-limit="50">50</button>
+              <button class="limit-btn" data-limit="100">100</button>
+              <button class="limit-btn" data-limit="200">200</button>
+              <button class="limit-btn" data-limit="500">500</button>
+              <button class="limit-btn" data-limit="0">不限</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div></div><div class="set-mod" data-mod="system"><button type="button" class="set-mod-head" aria-expanded="false"><span class="set-mod-title">网络与系统</span><span class="set-mod-chev">▾</span></button><div class="set-mod-body"><div class="st-section">
         <div class="st-label">跨域代理</div>
         <div class="st-card">
           <div class="st-item" style="flex-direction:column;align-items:stretch;gap:8px">
@@ -1131,7 +1131,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
         <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v2.8.13 · 正式版</div></div></div></div></div>
       </div>
       <div style="height:40px"></div>
-    </div>
+    </div></div></div>
   </div>
   <div class="bottom-nav">
     <div class="nav-item active" data-page="home"><iconify-icon icon="lucide:home"></iconify-icon><span>首页</span></div>
@@ -2444,9 +2444,9 @@ function filterSettings(q){
   });
   const empty=document.getElementById("setSearchEmpty");
   if(empty)empty.style.display=(q&&!count)?"flex":"none";
-  if(first)first.scrollIntoView({block:"center",behavior:"smooth"});
+  page.querySelectorAll('.set-mod').forEach(function(m){var has=false;m.querySelectorAll('.st-section').forEach(function(s){if(s.style.display!=='none')has=true;});if(q){m.style.display=has?'':'none';m.classList.toggle('closed',!has);var h=m.querySelector('.set-mod-head');if(h)h.setAttribute('aria-expanded',has?'true':'false');}else{m.style.display='';applySetModState(m);}});if(first)first.scrollIntoView({block:"center",behavior:"smooth"});
 }
-function initSettingsSearch(){
+var SET_MOD_DEFAULT={source:true,play:true,home:false,account:false,system:false};function applySetModState(m){var k=m.getAttribute('data-mod');var saved=null;try{saved=localStorage.getItem('tvbox_setmod_'+k);}catch(e){}var open=saved?saved==='open':!!SET_MOD_DEFAULT[k];m.classList.toggle('closed',!open);var h=m.querySelector('.set-mod-head');if(h)h.setAttribute('aria-expanded',open?'true':'false');}function initSetModules(){document.querySelectorAll('.set-mod').forEach(function(m){applySetModState(m);var h=m.querySelector('.set-mod-head');if(h)h.addEventListener('click',function(){var open=!m.classList.toggle('closed');h.setAttribute('aria-expanded',open?'true':'false');try{localStorage.setItem('tvbox_setmod_'+m.getAttribute('data-mod'),open?'open':'closed');}catch(e){}});});}if(document.readyState!=='loading'){initSetModules();}else{document.addEventListener('DOMContentLoaded',function(){initSetModules();});}function initSettingsSearch(){
   const inp=document.getElementById("setSearch");
   const clr=document.getElementById("setSearchClear");
   if(!inp)return;
