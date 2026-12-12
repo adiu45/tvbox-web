@@ -1128,7 +1128,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
       </div>
 <div class="st-section">
         <div class="st-label">关于</div>
-        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v2.8.13 · 正式版</div></div></div><div class="st-item" style="border-bottom:none"><div class="left"><div><div class="s" id="verMark" style="font-size:12px">版本 v20261212-1</div></div></div></div></div>
+        <div class="st-card"><div class="st-item"><div class="left"><iconify-icon icon="lucide:info"></iconify-icon><div><div class="t">TVBox Web 影视中心</div><div class="s">v2.8.13 · 正式版</div></div></div><div class="st-item" style="border-bottom:none"><div class="left"><div><div class="s" id="verMark" style="font-size:12px">版本 v20261212-2</div></div></div></div></div>
       </div>
       <div style="height:40px"></div>
     </div></div></div>
@@ -1378,7 +1378,7 @@ iconify-icon{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-al
     </div>
     <div class="lp-badge" id="lpBadge">
       <iconify-icon icon="lucide:fast-forward" id="lpBadgeIcon"></iconify-icon>
-      <span class="lp-text" id="lpBadgeText">2x 加速中</span>
+      <span class="lp-text" id="lpBadgeText">2× 倍速播放中</span>
     </div>
     <div class="fs-toast" id="fsToast"></div>
     <div class="ad-undo" id="adUndo"><span id="adUndoText">已跳过广告</span><button type="button" id="adUndoBtn">取消</button></div>
@@ -3892,7 +3892,7 @@ function _lpStart(e){
   if(needRotate){visualX=t.clientY;visualW=window.innerHeight;}else{visualX=t.clientX;visualW=window.innerWidth;}
   if(visualX<0||visualX>visualW) return;
   _lpActive=false;_lpFired=false;clearTimeout(_lpTimer);
-  _lpTimer=setTimeout(()=>{_lpActive=true;_lpFired=true;_lpSavedSpeed=videoEl.playbackRate||vidSpeed||1;videoEl.playbackRate=2;if(_clickTimer){clearTimeout(_clickTimer);_clickTimer=null;}showLpBadge("2x 加速中","lucide:fast-forward");},500);
+  _lpTimer=setTimeout(()=>{_lpActive=true;_lpFired=true;_lpSavedSpeed=videoEl.playbackRate||vidSpeed||1;videoEl.playbackRate=2;if(_clickTimer){clearTimeout(_clickTimer);_clickTimer=null;}showLpBadge("2× 倍速播放中","lucide:fast-forward");},500);
 }
 function _lpEnd(){
   clearTimeout(_lpTimer);
@@ -6319,26 +6319,26 @@ st.textContent=[
 '/*mobile labels removed*/',
 '/*progress mobile override removed*/',
 '/*progress thumb mobile override removed*/',
-'.mobile-center-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:32px;border:2px solid rgba(255,255,255,.7);z-index:30;display:flex;align-items:center;justify-content:center}',
+'/*mobile center button removed*/',
 '.mobile-side-btn{position:absolute;right:10px;z-index:31;min-width:52px;min-height:52px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.45);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}',
 '/*mobile exit-fullscreen button removed*/',
-'#mobileLockBtn{top:68px}','.mobile-player:not(.mobile-fs) #btnSubtitle,.mobile-player:not(.mobile-fs) #btnSubtitles,.mobile-player:not(.mobile-fs) #btnSpeed,.mobile-player:not(.mobile-fs) #btnSkipAd,.mobile-player:not(.mobile-fs) #btnRatio,.mobile-player:not(.mobile-fs) #btnQuality,.mobile-player:not(.mobile-fs) #btnDanmu,.mobile-player:not(.mobile-fs) #btnEpisodes{display:none!important}','.mobile-player #btnPlayerSettings{display:none!important}','.player-overlay.fs-mode.show-controls .mobile-player~.fs-ep-name{display:none!important}','.mobile-top-bar .ctrl-btn iconify-icon{width:18px!important;height:18px!important;color:#fff!important;opacity:1!important}.mobile-top-bar .m-close-x{font-size:20px!important;color:#fff!important;line-height:1;display:inline-flex;align-items:center;justify-content:center}', '.mobile-top-bar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;padding:6px 8px;pointer-events:none;opacity:0;transition:opacity .2s}.mobile-player.show-controls .mobile-top-bar{opacity:1}.mobile-player.mobile-locked .mobile-top-bar{opacity:0;pointer-events:none}.mobile-top-bar .mobile-top-group{display:flex;gap:6px;pointer-events:auto}.mobile-top-bar .ctrl-btn{flex-direction:row;min-width:48px;min-height:48px;padding:10px;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}.mobile-top-bar .ext-wrap{position:relative}.mobile-top-bar .ext-menu{bottom:auto;top:54px}',
+'#mobileLockBtn{top:68px;background:transparent;border:none;box-shadow:none;border-radius:0;min-width:48px;min-height:48px}','.mobile-player:not(.mobile-fs) #btnSubtitle,.mobile-player:not(.mobile-fs) #btnSubtitles,.mobile-player:not(.mobile-fs) #btnSpeed,.mobile-player:not(.mobile-fs) #btnSkipAd,.mobile-player:not(.mobile-fs) #btnRatio,.mobile-player:not(.mobile-fs) #btnQuality,.mobile-player:not(.mobile-fs) #btnDanmu,.mobile-player:not(.mobile-fs) #btnEpisodes{display:none!important}','.mobile-player #btnPlayerSettings{display:none!important}','.player-overlay.fs-mode.show-controls .mobile-player~.fs-ep-name{display:none!important}','.mobile-top-bar .ctrl-btn iconify-icon{width:22px!important;height:22px!important;font-size:22px!important;color:#fff!important;opacity:1!important}.mobile-top-bar .m-close-x{font-size:22px!important;color:#fff!important;line-height:1;display:inline-flex;align-items:center;justify-content:center}', '.mobile-top-bar{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:flex-start;padding:6px 8px;pointer-events:none;opacity:0;transition:opacity .2s}.mobile-player.show-controls .mobile-top-bar{opacity:1}.mobile-player.mobile-locked .mobile-top-bar{opacity:0;pointer-events:none}.mobile-top-bar .mobile-top-group{display:flex;gap:6px;pointer-events:auto}.mobile-top-bar .ctrl-btn{flex-direction:row;min-width:48px;min-height:48px;padding:10px;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}.mobile-top-bar .ext-wrap{position:relative}.mobile-top-bar .ext-menu{bottom:auto;top:54px}',
 '.mobile-player.mobile-locked .video-controls,.mobile-player.mobile-locked .player-controls{pointer-events:none;opacity:.4}',
 '.mobile-toast{position:absolute;left:50%;top:16%;transform:translate(-50%,0);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;z-index:32;pointer-events:none;display:none}',
 '@media (max-width:768px){.kbd-help,#kbdHelp,.kbd-list{display:none}.setting-group:has(.kbd-help),.st-group:has(#kbdHelp),.st-sec:has(#kbdHelp),.st-section:has(.kbd-list){display:none}}'
 ].join('\n');
 d.head.appendChild(st);
-var centerBtn=d.createElement('button');
-centerBtn.id='mobileCenterPlayBtn';centerBtn.className='mobile-center-btn';centerBtn.type='button';
-centerBtn.setAttribute('aria-label','play / pause');centerBtn.textContent='▶';centerBtn.style.display='none';
-wrap.appendChild(centerBtn);
+/*mobile center button removed*/
+
+
+
 var exitBtn=d.createElement('button');
 exitBtn.id='mobileExitFsBtn';exitBtn.className='mobile-side-btn';exitBtn.type='button';
 exitBtn.innerHTML='⛶<span style="font-size:10px">退出全屏</span>';exitBtn.style.display='none';
 /*mobileExitFsBtn not added*/
-var lockBtn=d.createElement('button');
+var LOCK_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';var UNLOCK_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';var lockBtn=d.createElement('button');
 lockBtn.id='mobileLockBtn';lockBtn.className='mobile-side-btn';lockBtn.type='button';
-lockBtn.innerHTML='🔒';lockBtn.style.display='none';
+lockBtn.innerHTML=LOCK_SVG;lockBtn.style.display='none';
 wrap.appendChild(lockBtn);
 var toastEl=d.createElement('div');toastEl.className='mobile-toast';wrap.appendChild(toastEl);
 var toastTimer=null,locked=false,brightness=1;
@@ -6347,7 +6347,7 @@ function getBrightness(){var m=(vid.style.filter||'').match(/brightness\(([^)]*)
 function setBrightness(v){brightness=v;var f=vid.style.filter||'';if(/brightness\(/.test(f)){f=f.replace(/brightness\([^)]*\)/,'brightness('+v+')')}else{f=(f?f+' ':'')+'brightness('+v+')'}vid.style.filter=f}
 var LABELS={btnSettings:'设置',btnFullscreen:'全屏',btnEpisodes:'选集',btnSpeed:'倍速',btnSkipAd:'跳过广告',btnSubtitles:'字幕',btnWatchTogether:'一起看',btnClosePlayer:'关闭',btnPlayPause:'播放',btnQuality:'画质',btnRatio:'比例',btnMini:'画中画',btnDanmu:'弹幕'};
 if(false)wrap.querySelectorAll('.ctrl-btn').forEach(function(b){var t=LABELS[b.id]||b.getAttribute('title');if(!t||b.querySelector('.mobile-label')||b.textContent.indexOf(t)>-1)return;var s=d.createElement('span');s.className='mobile-label';s.textContent=t;b.appendChild(s)});
-function syncCenter(){var m=wrap.classList.contains('mobile-player');wrap.classList.toggle('mobile-fs',!!(d.fullscreenElement||d.webkitFullscreenElement)||playerOverlay.classList.contains('fs-mode'));centerBtn.style.display=(m&&!locked&&wrap.classList.contains('show-controls'))?'flex':'none';centerBtn.textContent=vid.paused?'▶':'❚❚';exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
+function syncCenter(){var m=wrap.classList.contains('mobile-player');wrap.classList.toggle('mobile-fs',!!(d.fullscreenElement||d.webkitFullscreenElement)||playerOverlay.classList.contains('fs-mode'));exitBtn.style.display=(m&&(d.fullscreenElement||d.webkitFullscreenElement))?'flex':'none';lockBtn.style.display=m?'flex':'none'}
 d.addEventListener('fullscreenchange',syncCenter);d.addEventListener('webkitfullscreenchange',syncCenter);
 vid.addEventListener('play',syncCenter);vid.addEventListener('pause',syncCenter);setInterval(syncCenter,500);
 function showControlsNow(){if(typeof showControls==='function'){showControls()}}
@@ -6371,7 +6371,7 @@ syncCenter();
 }
 }catch(e){}
 vid.addEventListener('pause',function(){allowMobileShow=true;showControls()});vid.addEventListener('play',function(){allowMobileShow=true;showControls()});exitBtn.addEventListener('click',function(e){e.stopPropagation();if(d.exitFullscreen){d.exitFullscreen()}else if(d.webkitExitFullscreen){d.webkitExitFullscreen()}});
-lockBtn.addEventListener('click',function(e){e.stopPropagation();locked=!locked;wrap.classList.toggle('mobile-locked',locked);lockBtn.innerHTML=locked?'🔓':'🔒';showToast(locked?'已锁定触控':'已解锁');syncCenter()});
+lockBtn.addEventListener('click',function(e){e.stopPropagation();locked=!locked;wrap.classList.toggle('mobile-locked',locked);lockBtn.innerHTML=locked?UNLOCK_SVG:LOCK_SVG;showToast(locked?'已锁定触控':'已解锁');syncCenter()});
 var dblTimer=null,dbl=false,suppressClick=false;
 wrap.addEventListener('click',function(e){
 if(!wrap.classList.contains('mobile-player')){return}
@@ -6397,7 +6397,7 @@ var a=e.touches[0],r=wrap.getBoundingClientRect();
 swipe={x:a.clientX,y:a.clientY,mode:null,startTime:vid.currentTime,startBright:getBrightness(),startVol:vid.volume,rect:r};
 clearTimeout(lpTimer);
 if(!d.getElementById('lpBadge')||!isLandscape()||!(d.fullscreenElement||d.webkitFullscreenElement)){
-lpTimer=setTimeout(function(){if(swipe&&(Math.abs((swipe.lx==null?swipe.x:swipe.lx)-swipe.x)>10||Math.abs((swipe.ly==null?swipe.y:swipe.ly)-swipe.y)>10)){return}lpOn=true;prevRate=vid.playbackRate;vid.playbackRate=2;var b=d.getElementById('lpBadge');if(b){b.textContent='2x 倍速中';b.classList.add('show')}else{showToast('2x 倍速中')}},500);
+lpTimer=setTimeout(function(){if(swipe&&(Math.abs((swipe.lx==null?swipe.x:swipe.lx)-swipe.x)>10||Math.abs((swipe.ly==null?swipe.y:swipe.ly)-swipe.y)>10)){return}lpOn=true;prevRate=vid.playbackRate;vid.playbackRate=2;var b=d.getElementById('lpBadge'),bt=d.getElementById('lpBadgeText');if(b&&bt){bt.textContent='2× 倍速播放中';b.classList.add('show')}else{showToast('2× 倍速播放中')}},500);
 }
 },{passive:true});
 wrap.addEventListener('touchmove',function(e){
@@ -6414,7 +6414,7 @@ wrap.addEventListener('touchcancel',endTouch);
 function fixLongPressText(){var tw=d.createTreeWalker(d.body,4),n;while((n=tw.nextNode())){var p=n.parentNode;if(p&&(p.tagName==='SCRIPT'||p.tagName==='STYLE')){continue}if(n.nodeValue.indexOf('长按')>-1&&n.nodeValue.indexOf('横屏生效')>-1){n.nodeValue=n.nodeValue.replace('（横屏生效）','（横屏/竖屏均可）')}}}
 function applyMobile(){var m=isMobile();wrap.classList.toggle('mobile-player',m);var a=d.querySelectorAll('.kbd-help,#kbdHelp,.kbd-list');for(var i=0;i<a.length;i++){var g=a[i].closest('.setting-group,.st-group,.st-sec,.st-section');if(g){g.style.display=m?'none':''}else{a[i].style.display=m?'none':''}}if(m){fixLongPressText()}syncCenter()}
 mq.addEventListener('change',applyMobile);coarse.addEventListener('change',applyMobile);
-applyMobile();var _vm=document.getElementById('verMark');if(_vm){_vm.textContent='版本 v20261212-1 · 手机模式已启用'} }catch(_e){var _vm2=document.getElementById('verMark');if(_vm2){_vm2.textContent='版本 v20261212-1 · 手机代码出错：'+(_e&&_e.message?_e.message:String(_e))}}
+applyMobile();var _vm=document.getElementById('verMark');if(_vm){_vm.textContent='版本 v20261212-2 · 手机模式已启用'} }catch(_e){var _vm2=document.getElementById('verMark');if(_vm2){_vm2.textContent='版本 v20261212-2 · 手机代码出错：'+(_e&&_e.message?_e.message:String(_e))}}
 })();
 </script>
 </body>
